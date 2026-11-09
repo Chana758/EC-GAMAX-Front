@@ -4,7 +4,7 @@ const VARIANTS = {
   new: "bg-blue-500 text-white",
   sale: "bg-red-500 text-white",
   featured: "bg-orange-600 text-white",
-  outOfStock: "bg-gray-900/85 text-white backdrop-blur-sm",
+  outOfStock: "bg-red-600 text-white shadow-sm shadow-red-600/30",
   success: "bg-green-500 text-white",
 };
 
