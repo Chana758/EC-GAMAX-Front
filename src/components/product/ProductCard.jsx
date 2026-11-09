@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Heart, ShoppingCart, ArrowRight } from "lucide-react";
+import { Heart, ShoppingCart, ArrowRight, Bell } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { toggleFavorite } from "../../features/favorites/favoriteSlice";
 import useCart from "../../hooks/useCart";
@@ -37,22 +37,24 @@ const ProductCard = ({ product }) => {
   };
 
   // Guests can add to cart. Products with several variants open the product page instead.
+  // Sold out: the product page has the "Notify me" form.
   const handleAddToCart = (e) => {
     e.preventDefault();
-    if (isOutOfStock) return;
-    if (hasChoices) return navigate(detailsUrl);
+    if (isOutOfStock || hasChoices) return navigate(detailsUrl);
     add(toCartItem(product));
     showToast(`"${product.title}" added to cart!`);
   };
 
   return (
     <div
-      className={`group bg-white rounded-xl border border-gray-100 hover:border-orange-200 hover:shadow-2xl hover:shadow-orange-500/10 hover:-translate-y-1 transition-all duration-500 overflow-hidden flex flex-col h-full relative cursor-pointer ${
-        isOutOfStock ? "opacity-50" : ""
+      className={`group bg-white rounded-xl border border-gray-100 transition-all duration-500 overflow-hidden flex flex-col h-full relative cursor-pointer ${
+        isOutOfStock
+          ? "hover:border-gray-200 hover:shadow-xl hover:shadow-gray-900/5"
+          : "hover:border-orange-200 hover:shadow-2xl hover:shadow-orange-500/10 hover:-translate-y-1"
       }`}
     >
       {isOutOfStock ? (
-        <Badge variant="outOfStock" className="absolute top-4 left-4 z-10">Out of Stock</Badge>
+        <Badge variant="outOfStock" className="absolute top-4 left-4 z-10">Sold out</Badge>
       ) : isOnSale ? (
         <Badge variant="sale" className="absolute top-4 left-4 z-10">-{product.discountPercent}%</Badge>
       ) : null}
@@ -73,22 +75,23 @@ const ProductCard = ({ product }) => {
             src={product.image}
             alt={product.title}
             loading="lazy"
-            className={`h-full w-full object-contain group-hover:scale-110 transition-transform duration-700 ${
-              isOutOfStock ? "grayscale" : ""
+            className={`h-full w-full object-contain transition-all duration-700 ${
+              isOutOfStock
+                ? "grayscale opacity-60 group-hover:opacity-80"
+                : "group-hover:scale-110"
             }`}
           />
 
           <Button
             onClick={handleAddToCart}
-            variant="accent"
+            variant={isOutOfStock ? "dark" : "accent"}
             fullWidth
-            icon={ShoppingCart}
+            icon={isOutOfStock ? Bell : ShoppingCart}
             iconPosition="left"
-            disabled={isOutOfStock}
-            title={isOutOfStock ? "Out of Stock" : hasChoices ? "Choose options" : "Add to Cart"}
+            title={isOutOfStock ? "Get an email when it is back" : hasChoices ? "Choose options" : "Add to Cart"}
             className="absolute bottom-0 left-0 right-0 translate-y-full group-hover:translate-y-0"
           >
-            {isOutOfStock ? "Out of Stock" : hasChoices ? "Choose Options" : "Add To Bag"}
+            {isOutOfStock ? "Notify Me" : hasChoices ? "Choose Options" : "Add To Bag"}
           </Button>
         </div>
 
@@ -104,7 +107,9 @@ const ProductCard = ({ product }) => {
             )}
           </div>
 
-          <h2 className="text-base font-bold text-gray-900 mb-2 line-clamp-2 min-h-[2.75rem] leading-snug group-hover:text-orange-600 transition-colors">
+          <h2 className={`text-base font-bold mb-2 line-clamp-2 min-h-[2.75rem] leading-snug transition-colors ${
+            isOutOfStock ? "text-gray-700" : "text-gray-900 group-hover:text-orange-600"
+          }`}>
             {product.title}
           </h2>
 
@@ -115,10 +120,10 @@ const ProductCard = ({ product }) => {
           <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-2 mt-auto pt-4 border-t border-gray-50">
             <div>
               <p className="text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-tighter">
-                {hasChoices ? "From" : "Price"}
+                {isOutOfStock ? "Back soon" : hasChoices ? "From" : "Price"}
               </p>
               <div className="flex items-baseline gap-2">
-                <p className="text-lg sm:text-2xl font-black text-gray-900 tracking-tighter italic">
+                <p className={`text-lg sm:text-2xl font-black tracking-tighter italic ${isOutOfStock ? "text-gray-400" : "text-gray-900"}`}>
                   {formatCurrency(product.price)}
                 </p>
                 {isOnSale && product.comparePrice && (
@@ -129,9 +134,15 @@ const ProductCard = ({ product }) => {
               </div>
             </div>
 
-            <div className="flex items-center gap-1 text-orange-600 font-bold text-[10px] sm:text-xs uppercase tracking-widest group-hover:gap-2 transition-all">
-              Details <ArrowRight size={14} />
-            </div>
+            {isOutOfStock ? (
+              <div className="flex items-center gap-1.5 text-gray-600 font-bold text-[10px] sm:text-xs uppercase tracking-widest group-hover:text-orange-600 transition-colors">
+                <Bell size={14} /> Notify me
+              </div>
+            ) : (
+              <div className="flex items-center gap-1 text-orange-600 font-bold text-[10px] sm:text-xs uppercase tracking-widest group-hover:gap-2 transition-all">
+                Details <ArrowRight size={14} />
+              </div>
+            )}
           </div>
         </div>
       </Link>

@@ -65,6 +65,10 @@ export function mapProduct(p) {
 
 export const mapProducts = (list = []) => list.map(mapProduct);
 
+// Sold-out products go to the end; everything else keeps its order (Array.sort is stable)
+export const inStockFirst = (list = []) =>
+  [...list].sort((a, b) => Number(b.inStock !== false) - Number(a.inStock !== false));
+
 // What goes into the cart: one row per VARIANT
 export const toCartItem = (product, variant = product.displayVariant) => ({
   id: variant.id,

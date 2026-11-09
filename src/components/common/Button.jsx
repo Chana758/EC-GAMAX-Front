@@ -5,6 +5,8 @@ const VARIANTS = {
     "bg-black text-white hover:bg-orange-600 shadow-lg shadow-black/5 rounded-2xl px-6 py-3.5 text-[11px]",
   accent:
     "bg-orange-600 text-white hover:bg-orange-700 rounded-none px-6 py-3 text-[10px]",
+  dark:
+    "bg-gray-900 text-white hover:bg-black rounded-none px-6 py-3 text-[10px]",
   outline:
     "bg-white text-gray-900 border border-gray-200 hover:border-orange-500 hover:text-orange-600 rounded-2xl px-6 py-3 text-[11px]",
 };

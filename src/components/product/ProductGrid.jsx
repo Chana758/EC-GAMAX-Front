@@ -1,10 +1,11 @@
 import React from 'react'
 import ProductCard from './ProductCard'
 import { useSelector } from 'react-redux'
+import { inStockFirst } from '../../../utils/mapProduct'
 
 const ProductGrid = ({ items }) => {
   const reduxProducts = useSelector((state) => state.product.filteredItems);
-  const products = items ?? reduxProducts;
+  const products = inStockFirst(items ?? reduxProducts); // sold out last
 
   if (products.length === 0) {
     return (

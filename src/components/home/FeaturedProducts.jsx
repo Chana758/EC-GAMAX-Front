@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import useProducts from "../../hooks/useProducts";
 import ProductCard from "../product/ProductCard";
+import { inStockFirst } from "../../../utils/mapProduct";
 
 // mode: "new" (latest first) | "deals" (has a discount) | "best" (admin-picked until orders exist)
 const FeaturedProducts = ({ title, highlight, subtitle, mode = "new", viewAllLink = "/category/all" }) => {
@@ -18,7 +19,7 @@ const FeaturedProducts = ({ title, highlight, subtitle, mode = "new", viewAllLin
   const pool =
     mode === "deals" ? deals
     : mode === "best" ? pickBest()
-    : items; // API returns newest first
+    : inStockFirst(items); // newest first (API order), sold out last
 
   const featured = pool.slice(0, 4);
 

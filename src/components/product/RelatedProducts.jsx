@@ -1,13 +1,14 @@
 import React from "react";
 import { useSelector } from "react-redux";
 import ProductCard from "./ProductCard";
+import { inStockFirst } from "../../../utils/mapProduct";
 
 const RelatedProducts = ({ category, currentProductId }) => {
   const allItems = useSelector((state) => state.product.items);
 
-  const related = allItems
-    .filter((p) => p.category === category && p.id !== currentProductId)
-    .slice(0, 4);
+  const related = inStockFirst(
+    allItems.filter((p) => p.category === category && p.id !== currentProductId)
+  ).slice(0, 4);
 
   if (related.length === 0) return null;
 

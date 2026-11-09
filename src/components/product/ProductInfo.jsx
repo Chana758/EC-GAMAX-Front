@@ -28,7 +28,7 @@ const ProductInfo = ({
           {product.category}
         </span>
         {isOutOfStock ? (
-          <Badge variant="outOfStock">Out of Stock</Badge>
+          <Badge variant="outOfStock">Sold out</Badge>
         ) : (
           <Badge variant="success">In Stock</Badge>
         )}
