@@ -1,0 +1,75 @@
+import React from 'react';
+import { Route, Routes } from 'react-router-dom';
+import Home from '../pages/home/Home';
+import ProductDetails from '../pages/products/ProductDetails';
+import CategoryProducts from '../pages/products/CategoryProducts';
+import SearchResults from '../pages/search/SearchResults';
+import CartPage from '../pages/cart/CartPage';
+import Checkout from '../pages/checkout/Checkout';
+import OrderSuccess from '../pages/checkout/OrderSuccess';
+import OrderHistory from '../pages/orders/OrderHistory';
+import OrderDetails from '../pages/orders/OrderDetails';
+import BuildPC from '../pages/build-pc/BuildPC';
+import FAQs from '../pages/company/FAQs';
+import Contact from '../pages/company/Contact';
+import About from '../pages/company/About';
+import Login from '../pages/auth/Login';
+import Register from '../pages/auth/Register';
+import ForgotPassword from '../pages/auth/ForgotPassword';
+import ResetPassword from '../pages/auth/ResetPassword';
+import Favorites from '../pages/favorites/Favorites';
+import Settings from '../pages/account/Settings';
+import NotFound from '../pages/NotFound';
+import ProtectedRoute from './ProtectedRoute';
+import AdminRoute from './AdminRoute';
+import Deals from '../pages/deals/Deals';
+import Terms from '../pages/company/Terms';
+import Privacy from '../pages/company/Privacy';
+import AdminLayout from '../components/layout/AdminLayout';
+import Dashboard from '../pages/Dashboard';
+import CategoryManage from '../pages/admin/CategoryManage';
+import ProductListAdmin from '../pages/admin/ProductListAdmin';
+const AppRoutes = () => {
+  return (
+    <Routes>
+      <Route path='/' element={<Home />} />
+      <Route path='/category/:slug' element={<CategoryProducts />} />
+      <Route path='/search' element={<SearchResults />} />
+      <Route path='/deals' element={<Deals />} />
+      <Route path='/build-pc' element={<BuildPC />} />
+      <Route path='/faqs' element={<FAQs />} />
+      <Route path='/contact' element={<Contact />} />
+      <Route path='/terms' element={<Terms />} />
+      <Route path='/privacy' element={<Privacy />} />
+      <Route path='/about' element={<About />} />
+      <Route path='/product/:slug' element={<ProductDetails />} />
+      <Route path='/login' element={<Login />} />
+      <Route path='/register' element={<Register />} />
+      <Route path='/forgot-password' element={<ForgotPassword />} />
+      <Route path='/reset-password' element={<ResetPassword />} />
+      <Route path='/cart' element={<CartPage />} />
+      <Route path='/checkout' element={<Checkout />} />
+      <Route path='/order-success/:orderNumber' element={<OrderSuccess />} />
+      <Route path='/orders' element={<ProtectedRoute><OrderHistory /></ProtectedRoute>} />
+      <Route path='/orders/:orderNumber' element={<ProtectedRoute><OrderDetails /></ProtectedRoute>} />
+      <Route path='/favorites' element={<ProtectedRoute><Favorites /></ProtectedRoute>} />
+      <Route path='/settings' element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+
+
+      {/* Admin: only signed-in users with an admin role */}
+      <Route path='/admin' element={<AdminRoute><AdminLayout /></AdminRoute>}>
+        <Route index element={<Dashboard />} />
+
+        <Route path='products' element={<ProductListAdmin />} />
+        <Route path='products/new' element={<ProductListAdmin startWithForm />} />
+
+        <Route path='categories' element={<CategoryManage />} />
+        <Route path='categories/new' element={<CategoryManage startWithForm />} />
+      </Route>
+
+      <Route path='*' element={<NotFound />} />
+    </Routes>
+  );
+};
+
+export default AppRoutes;

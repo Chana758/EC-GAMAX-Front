@@ -1,0 +1,26 @@
+import React from 'react'
+import ProductCard from './ProductCard'
+import { useSelector } from 'react-redux'
+
+const ProductGrid = ({ items }) => {
+  const reduxProducts = useSelector((state) => state.product.filteredItems);
+  const products = items ?? reduxProducts;
+
+  if (products.length === 0) {
+    return (
+      <p className="text-center text-gray-400 font-bold py-20">
+        No products match your filters.
+      </p>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6 md:gap-8">
+      {products.map((p) => (
+        <ProductCard key={p.id} product={p} />
+      ))}
+    </div>
+  );
+};
+
+export default ProductGrid;

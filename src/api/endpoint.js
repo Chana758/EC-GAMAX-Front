@@ -1,0 +1,69 @@
+// src/api/endpoint.js (storefront)
+const ENDPOINTS = {
+  // Auth
+  AUTH: {
+    REGISTER: '/auth/register',
+    LOGIN: '/auth/login',
+    ME: '/auth/me',
+    LOGOUT: '/auth/logout',
+  },
+
+  // Profile
+  PROFILE: '/profile',
+  CHANGE_PASSWORD: '/profile/password',
+
+  // Categories
+  CATEGORIES: '/categories',
+  CATEGORY_DETAIL: (slug) => `/categories/${slug}`,
+
+  // Products
+  PRODUCTS: '/products',
+  PRODUCT_DETAIL: (slug) => `/products/${slug}`,
+  // Brands
+  BRANDS: '/brands',
+  // Addresses
+  ADDRESSES: '/addresses',
+  ADDRESS: (id) => `/addresses/${id}`,
+
+  // Cart
+  CART: '/cart',
+  CART_ITEMS: '/cart/items',
+  CART_ITEM: (id) => `/cart/items/${id}`,
+
+  // Favorites
+  FAVORITES: '/favorites',
+  FAVORITE: (variantId) => `/favorites/${variantId}`,
+
+  // Coupons
+  COUPON_VALIDATE: '/coupons/validate',
+
+  // Orders
+  ORDERS: '/orders',
+  ORDER_DETAIL: (orderNo) => `/orders/${orderNo}`,
+  ORDER_CANCEL: (orderNo) => `/orders/${orderNo}/cancel`,
+
+  // Payments
+  PAYMENT_CREATE: (orderNo) => `/orders/${orderNo}/payment`,
+  PAYMENT_STATUS: (orderNo) => `/orders/${orderNo}/payment/status`,
+
+  // Reviews
+  REVIEWS: (variantId) => `/variants/${variantId}/reviews`,
+
+  // Questions (Q&A)
+  QUESTIONS: (variantId) => `/variants/${variantId}/questions`,
+
+  // Stock alerts (Notify me)
+  STOCK_ALERTS: (variantId) => `/variants/${variantId}/stock-alerts`,
+
+  // Banners
+  BANNERS: '/banners',
+
+  // Site settings
+  SETTINGS: '/settings',
+
+  // Notifications
+  NOTIFICATIONS: '/notifications',
+  NOTIFICATION_READ: (id) => `/notifications/${id}/read`,
+};
+
+export default ENDPOINTS;

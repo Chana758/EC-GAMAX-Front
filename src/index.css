@@ -1,6 +1,94 @@
 @import url('https://fonts.googleapis.com/css2?family=Edu+VIC+WA+NT+Hand+Pre:wght@400..700&family=Khmer&family=Koulen&family=Moul&family=Oswald:wght@200..700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Preahvihear&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
 @import "tailwindcss";
 
-body{
-  font:"poppins";
+@theme {
+  --font-display: "poppins", "Koulen", sans-serif;
+  --font-sans: "Roboto", "Khmer", sans-serif;
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+/* ==========================================================
+   Admin dropdown (notifications / profile) open animation
+   ========================================================== */
+@keyframes dropdown-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.dropdown-in {
+  animation: dropdown-in 140ms ease-out;
+  transform-origin: top right;
+}
+
+/* ==========================================================
+   Hero typewriter effect
+   ----------------------------------------------------------
+   We reveal the text with `clip-path` instead of animating
+   `width` + `overflow: hidden`. Reasons:
+   1. No dependency on the parent's width (percent widths on a
+      shrink-wrapped element are circular and cause cut-off text).
+   2. Italic glyphs overhang their box; overflow:hidden clips them
+      (this was the "GAMIN(" bug). Padding-right gives them room.
+   ========================================================== */
+.typewriter-text {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+  padding-right: 0.3em; /* room for the italic overhang + caret */
+  clip-path: inset(0 100% 0 0); /* start fully hidden */
+  animation: typing 8s steps(20, end) infinite alternate;
+}
+
+/* Blinking caret that follows the reveal edge */
+.typewriter-text::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 100%; /* start at the left edge */
+  width: 3px;
+  background: #ea580c; /* orange-600 */
+  animation:
+    caret-move 8s steps(20, end) infinite alternate,
+    caret-blink 0.75s step-end infinite;
+}
+
+/* Reveal -> hold fully visible -> hide again */
+@keyframes typing {
+  0%   { clip-path: inset(0 100% 0 0); }
+  45%  { clip-path: inset(0 0 0 0); }
+  75%  { clip-path: inset(0 0 0 0); }
+  100% { clip-path: inset(0 100% 0 0); }
+}
+
+/* Caret position must use the same timing as `typing` */
+@keyframes caret-move {
+  0%   { right: 100%; }
+  45%  { right: 0; }
+  75%  { right: 0; }
+  100% { right: 100%; }
+}
+
+@keyframes caret-blink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0; }
+}
+
+/* Accessibility: show the full title with no animation
+   for users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .dropdown-in,
+  .typewriter-text,
+  .typewriter-text::after {
+    animation: none;
+  }
+  .typewriter-text {
+    clip-path: none;
+  }
+  .typewriter-text::after {
+    display: none;
+  }
 }
