@@ -44,7 +44,7 @@ export default function VariantManager({ product, onClose, onChanged, flash }) {
       setDeleting(null); flash('Variant deleted'); load(); onChanged?.();
     } catch (err) {
       setDeleting(null);
-      flash(apiError(err), 'error'); // e.g. "Cannot delete a variant that has been ordered. Set in_stock to false instead."
+      flash(apiError(err), 'error'); // e.g. "Cannot delete a variant that has been ordered. Hide it instead."
     } finally {
       setBusy(false);
     }
@@ -62,7 +62,7 @@ export default function VariantManager({ product, onClose, onChanged, flash }) {
       ) : (
         <>
           <div className="mb-4 flex items-center justify-between">
-            <p className="text-sm text-slate-500">Each variant has its own price, SKU and stock.</p>
+            <p className="text-sm text-slate-500">Each variant has its own price, SKU and stock. Hidden variants are not shown in the store.</p>
             <button className={btnPrimary} onClick={() => setEditing('new')}><Plus size={16} /> Add variant</button>
           </div>
 
@@ -85,9 +85,14 @@ export default function VariantManager({ product, onClose, onChanged, flash }) {
                   <tr><td colSpan={5} className="py-10 text-center text-sm text-slate-400">No variants yet. A product needs at least one to be sold.</td></tr>
                 )}
                 {variants.map((v) => (
-                  <tr key={v.id}>
+                  <tr key={v.id} className={v.is_active === false ? 'bg-slate-50/70 opacity-60' : ''}>
                     <td className="px-4 py-3">
-                      <p className="font-semibold text-slate-800">{v.title}</p>
+                      <p className="font-semibold text-slate-800">
+                        {v.title}
+                        {v.is_active === false && (
+                          <span className="ml-2 rounded-full bg-slate-200 px-2 py-0.5 align-middle text-[10px] font-bold uppercase tracking-wide text-slate-600">Hidden</span>
+                        )}
+                      </p>
                       <p className="text-xs text-slate-400">
                         {Object.entries(v.config || {}).map(([k, val]) => `${k}: ${val}`).join(' · ')}
                       </p>
@@ -121,7 +126,7 @@ export default function VariantManager({ product, onClose, onChanged, flash }) {
       {deleting && (
         <ConfirmDialog
           title="Delete variant"
-          message={`Delete “${deleting.title}”? Variants that were already ordered can’t be deleted — mark them out of stock instead.`}
+          message={`Delete “${deleting.title}”? Variants that were already ordered can’t be deleted — edit them and untick “Visible in the store” instead.`}
           busy={busy}
           onConfirm={remove}
           onClose={() => setDeleting(null)}
@@ -138,6 +143,7 @@ function VariantForm({ productId, variant, onCancel, onSaved }) {
     price: variant?.price ?? '',
     compare_price: variant?.compare_price ?? '',
     stock_quantity: variant?.stock_quantity ?? 0,
+    is_active: variant?.is_active ?? true,
   });
   const [rows, setRows] = useState(toRows(variant?.config));
   const [errors, setErrors] = useState({});
@@ -159,6 +165,7 @@ function VariantForm({ productId, variant, onCancel, onSaved }) {
       compare_price: form.compare_price === '' ? null : Number(form.compare_price),
       stock_quantity: Number(form.stock_quantity) || 0,
       config: toConfig(rows),
+      is_active: form.is_active,
     };
 
     // Quick check before calling the API (the backend enforces the same rule)
@@ -227,6 +234,17 @@ function VariantForm({ productId, variant, onCancel, onSaved }) {
           Add option
         </button>
       </div>
+
+      <label className="flex cursor-pointer items-center gap-3 text-sm font-semibold text-slate-700">
+        <input
+          type="checkbox"
+          className="h-4 w-4 accent-[#E55300]"
+          checked={form.is_active}
+          onChange={(e) => setForm((f) => ({ ...f, is_active: e.target.checked }))}
+        />
+        Visible in the store
+        <span className="font-normal text-slate-400">(untick to hide a variant you no longer sell)</span>
+      </label>
 
       <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
         <button type="button" className={btnGhost} onClick={onCancel}>Back to variants</button>
