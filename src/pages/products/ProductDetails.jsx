@@ -111,18 +111,20 @@ const ProductDetails = () => {
           />
 
           <div>
-            <ProductVariantSelector
-              variants={product.variants}
-              selectedId={selected?.id}
-              onSelect={setVariantId}
-            />
-
             <ProductInfo
               product={shownProduct}
               selectedVariant={selected}
               onAddToCart={handleAddToCart}
               reviewCount={reviewCount}
               averageRating={averageRating}
+              options={
+                <ProductVariantSelector
+                  variants={product.variants}
+                  selectedId={selected?.id}
+                  onSelect={setVariantId}
+                  productTitle={product.title}
+                />
+              }
             />
 
             <ProductSpecifications category={product.category} specs={specs} />

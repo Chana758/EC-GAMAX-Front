@@ -15,8 +15,11 @@ const ProductInfo = ({
   onAddToCart,
   reviewCount = 0,
   averageRating = 0,
+  options = null, // the variant selector, shown between the description and the buttons
 }) => {
   const isOutOfStock = product.inStock === false;
+  const left = Number(selectedVariant?.stockQuantity);
+  const isLowStock = !isOutOfStock && left > 0 && left <= 3;
 
   // A real deal = compare_price set in the admin panel and higher than the price
   const isOnSale = !isOutOfStock && product.onSale && product.comparePrice > product.price;
@@ -57,6 +60,15 @@ const ProductInfo = ({
       <p className="text-gray-500 text-sm leading-relaxed mb-8 max-w-md">
         {product.description}
       </p>
+
+      {options}
+
+      {isLowStock && (
+        <p className="flex items-center gap-2 mb-4 text-xs font-bold text-amber-600">
+          <span className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
+          Only {left} left in stock, order soon
+        </p>
+      )}
 
       {isOutOfStock ? (
         // Stock alerts belong to a variant (/variants/{id}/stock-alerts)
