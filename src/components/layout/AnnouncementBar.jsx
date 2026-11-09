@@ -10,7 +10,7 @@ const AnnouncementBar = ({ text }) => (
         {text}
       </span>
     </div>
-    <style jsx>{`
+    <style>{`
       @keyframes marquee-text { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
       .animate-marquee-text { animation: marquee-text 20s linear infinite; }
     `}</style>
