@@ -70,7 +70,7 @@ const CartSummary = () => {
       <div className="flex items-center justify-center gap-2 opacity-50">
         <div className="h-px w-8 bg-gray-500"></div>
         <p className="text-[9px] text-center text-gray-400 font-bold uppercase tracking-[0.2em]">
-          Cash on Delivery
+          KHQR · Cash on Delivery
         </p>
         <div className="h-px w-8 bg-gray-500"></div>
       </div>

@@ -6,7 +6,7 @@ const BASE_STEPS = ["pending", "confirmed", "processing", "shipped", "delivered"
 const COD_STEPS = ["pending_confirmation", ...BASE_STEPS.slice(1)];
 
 const LABELS = {
-  pending: "Pending",
+  pending: "Payment",
   pending_confirmation: "Call to Confirm",
   confirmed: "Confirmed",
   processing: "Processing",

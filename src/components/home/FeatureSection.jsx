@@ -5,7 +5,7 @@ import { FREE_SHIPPING_THRESHOLD } from "../../../utils/constants";
 const FEATURES = [
   { icon: <Truck size={16} />, title: `Free Delivery $${FREE_SHIPPING_THRESHOLD}+`, desc: "Across all of Cambodia" },
   { icon: <ShieldCheck size={16} />, title: "Official Hub", desc: "Genuine products + warranty" },
-  { icon: <Banknote size={16} />, title: "Cash on Delivery", desc: "Pay when it arrives" },
+  { icon: <Banknote size={16} />, title: "Easy Payment", desc: "KHQR or cash on delivery" },
   { icon: <Trophy size={16} />, title: "Top Rewards", desc: "Earn points on every order" },
 ];
 

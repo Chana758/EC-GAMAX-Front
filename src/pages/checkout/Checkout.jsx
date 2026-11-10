@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, Truck, Lock, AlertTriangle, RefreshCw } from "lu
 import useCart from "../../hooks/useCart";
 import useShopSettings from "../../hooks/useShopSettings";
 import orderApi from "../../api/orderApi";
-import { formatCurrency } from "../../../utils/formatCurrency";
+import { formatCurrency, formatPayment } from "../../../utils/formatCurrency";
 import getErrorMessage from "../../../utils/getErrorMessage";
 import {
   mapAddress,
@@ -44,7 +44,7 @@ const Checkout = () => {
   const [showAddForm, setShowAddForm] = useState(false);
   const [addressToDelete, setAddressToDelete] = useState(null);
 
-  const [paymentMethod, setPaymentMethod] = useState("cod");
+  const [paymentMethod, setPaymentMethod] = useState(null); // null = first method from the server
   const [note, setNote] = useState("");
   const [agreedToTerms, setAgreedToTerms] = useState(false);
 
@@ -257,11 +257,15 @@ const Checkout = () => {
               province={province}
               itemsTotal={subtotal}
             />
-            {method === "cod" && !methodProblem && (
+            {method && !methodProblem && (
               <div className="flex items-start gap-3 p-4 bg-orange-50/60 border border-orange-100 rounded-2xl">
                 <Lock size={18} className="text-orange-600 mt-0.5 shrink-0" />
                 <p className="text-xs text-gray-600 leading-relaxed font-medium">
-                  Nothing to pay now. Our team will call {selectedAddress?.phone} to confirm before shipping.
+                  {method === "cod"
+                    ? `Nothing to pay now. Our team will call ${selectedAddress?.phone} to confirm before shipping.`
+                    : `After you place the order, you'll see our KHQR with the exact amount. Pay within ${
+                        settings?.khqr?.pay_within_hours ?? 24
+                      } hours to keep your items.`}
                 </p>
               </div>
             )}
@@ -379,6 +383,13 @@ const Checkout = () => {
                     </span>
                     <span className="text-2xl font-black text-orange-500 italic">{formatCurrency(quote.total)}</span>
                   </div>
+                  {/* KHQR in riel: the amount the customer will type in the bank app */}
+                  {quote.payment_currency === "KHR" && (
+                    <div className={summaryRow}>
+                      <span>Pay by KHQR</span>
+                      <span className="text-white font-bold">{formatPayment(quote.payment_amount, "KHR")}</span>
+                    </div>
+                  )}
                 </div>
 
                 <label className="flex items-start gap-3 cursor-pointer">
@@ -417,7 +428,13 @@ const Checkout = () => {
               </Button>
             ) : (
               <Button variant="accent" onClick={handlePlaceOrder} disabled={!canPlace}>
-                {placing ? "Placing order..." : notice ? "Confirm New Total" : "Place Order"}
+                {placing
+                  ? "Placing order..."
+                  : notice
+                  ? "Confirm New Total"
+                  : method === "cod"
+                  ? "Place Order"
+                  : "Place Order & Pay"}
               </Button>
             )}
           </div>

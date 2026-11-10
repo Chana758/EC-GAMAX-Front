@@ -42,6 +42,7 @@ const ENDPOINTS = {
   ORDER_QUOTE: '/orders/quote',
   ORDER_DETAIL: (orderNo) => `/orders/${orderNo}`,
   ORDER_CANCEL: (orderNo) => `/orders/${orderNo}/cancel`,
+  ORDER_PAYMENT: (orderNo) => `/orders/${orderNo}/payment`, // "I've paid" (KHQR)
 
   // Payments
   PAYMENT_CREATE: (orderNo) => `/orders/${orderNo}/payment`,

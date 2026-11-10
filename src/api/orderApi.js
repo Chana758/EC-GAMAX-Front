@@ -22,6 +22,9 @@ const orderApi = {
   get: async (number) => (await api.get(ENDPOINTS.ORDER_DETAIL(number))).data.data,
   cancel: async (number, reason) =>
     (await api.post(ENDPOINTS.ORDER_CANCEL(number), { reason: reason || null })).data.data,
+  // KHQR: customer paid in their bank app; staff check and confirm
+  reportPayment: async (number, reference) =>
+    (await api.post(ENDPOINTS.ORDER_PAYMENT(number), { reference: reference || null })).data.data,
 };
 
 export default orderApi;

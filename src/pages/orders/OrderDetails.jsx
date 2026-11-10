@@ -1,16 +1,17 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { ArrowLeft, RotateCcw, XCircle, PhoneCall, MessageSquare } from "lucide-react";
+import { ArrowLeft, RotateCcw, XCircle, PhoneCall, MessageSquare, Clock } from "lucide-react";
 import { useDispatch } from "react-redux";
 import orderApi from "../../api/orderApi";
-import { mapOrder, orderItemToCartItem, PAYMENT_LABELS } from "../../../utils/mapOrder";
-import { formatCurrency } from "../../../utils/formatCurrency";
+import { mapOrder, orderItemToCartItem, PAYMENT_LABELS, paymentStatusText } from "../../../utils/mapOrder";
+import { formatCurrency, formatPayment } from "../../../utils/formatCurrency";
 import { formatDate } from "../../../utils/formatDate";
 import getErrorMessage from "../../../utils/getErrorMessage";
 import { addToCart } from "../../features/cart/cartSlice";
 import useToast from "../../hooks/useToast";
 import OrderStatusTimeline from "../../components/account/OrderStatusTimeline";
 import OrderDetailsSkeleton from "../../components/account/OrderDetailsSkeleton";
+import KhqrPayment from "../../components/checkout/KhqrPayment";
 import Button from "../../components/common/Button";
 import ConfirmModal from "../../components/common/ConfirmModal";
 import Toast from "../../components/common/Toast";
@@ -71,9 +72,16 @@ const OrderDetails = () => {
     );
   }
 
-  const isCod = order.paymentMethod === "cod";
   const awaitingCall = order.status === "pending_confirmation";
   const isCancelled = order.status === "cancelled";
+  const paymentSent = order.paymentStatus === "submitted" && !isCancelled;
+
+  const cancelledText =
+    order.cancelledBy === "system"
+      ? "This order was cancelled because it was not paid in time. Nothing was charged."
+      : order.cancelledBy === "staff"
+      ? "This order was cancelled by GAMMAX."
+      : "You cancelled this order.";
 
   return (
     <div className="min-h-screen bg-[#fbfbfb] py-12 px-6 md:px-20">
@@ -96,6 +104,23 @@ const OrderDetails = () => {
             <p className="text-3xl font-black text-orange-600 italic tracking-tighter">{formatCurrency(order.total)}</p>
           </div>
 
+          {/* KHQR: still waiting for the customer's payment */}
+          {order.awaitsPayment && (
+            <div className="mb-8 p-6 rounded-3xl border-2 border-orange-100 bg-orange-50/30">
+              <KhqrPayment order={order} onUpdated={setOrder} />
+            </div>
+          )}
+
+          {paymentSent && (
+            <div className="mb-8 flex items-start gap-3 p-5 bg-blue-50 border border-blue-100 rounded-2xl">
+              <Clock size={20} className="text-blue-600 shrink-0 mt-0.5" />
+              <p className="text-sm font-bold text-blue-700">
+                Payment sent ({formatPayment(order.paymentAmount, order.paymentCurrency)}). We are checking it and will
+                confirm your order soon.
+              </p>
+            </div>
+          )}
+
           {/* COD: waiting for the confirmation call */}
           {awaitingCall && (
             <div className="mb-8 flex items-start gap-3 p-5 bg-orange-50 border border-orange-100 rounded-2xl">
@@ -110,10 +135,10 @@ const OrderDetails = () => {
             <div className="mb-10 flex items-start gap-3 p-5 bg-red-50 border border-red-100 rounded-2xl">
               <XCircle size={20} className="text-red-500 shrink-0 mt-0.5" />
               <div>
-                <p className="text-sm font-bold text-red-600">
-                  {order.cancelledBy === "staff" ? "This order was cancelled by GAMMAX." : "You cancelled this order."}
-                </p>
-                {order.cancelReason && <p className="text-xs text-red-500 mt-1">Reason: {order.cancelReason}</p>}
+                <p className="text-sm font-bold text-red-600">{cancelledText}</p>
+                {order.cancelReason && order.cancelledBy !== "system" && (
+                  <p className="text-xs text-red-500 mt-1">Reason: {order.cancelReason}</p>
+                )}
               </div>
             </div>
           ) : (
@@ -140,12 +165,8 @@ const OrderDetails = () => {
             <div className="p-5 rounded-2xl border border-gray-100">
               <h4 className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2">Payment</h4>
               <p className="font-bold text-sm text-gray-900 uppercase">{PAYMENT_LABELS[order.paymentMethod] ?? order.paymentMethod}</p>
-              <p className="text-xs text-gray-500 mt-1">
-                {order.paymentStatus === "paid"
-                  ? "Paid"
-                  : isCod
-                  ? "Pay the courier when you receive your order."
-                  : "Waiting for payment."}
+              <p className={`text-xs mt-1 ${order.paymentStatus === "paid" ? "text-green-600 font-bold" : "text-gray-500"}`}>
+                {paymentStatusText(order)}
               </p>
             </div>
           </div>

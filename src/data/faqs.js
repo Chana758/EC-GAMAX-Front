@@ -31,17 +31,17 @@ export const FAQ_CATEGORIES = [
     items: [
       {
         question: "What payment methods are available?",
-        answer: "Right now we accept Cash on Delivery: you pay the courier when your order arrives. A small COD fee may apply depending on your province, and it is always shown before you place the order.",
+        answer: "KHQR (scan with ABA, ACLEDA, Wing or any Bakong app) and Cash on Delivery. A small COD fee may apply depending on your province, and every fee is shown before you place the order.",
         preview: true,
-        previewAnswer: "Cash on Delivery: you pay when your order arrives.",
+        previewAnswer: "KHQR (any Bakong banking app) or Cash on Delivery.",
       },
       {
-        question: "Do I pay anything before delivery?",
-        answer: "No. Place your order, our team calls you to confirm it, and you pay when you receive it.",
+        question: "How do I pay with KHQR?",
+        answer: "Choose KHQR at checkout and place your order. You will see our QR, the exact amount and your order number. Scan the QR in your banking app, enter the amount, write the order number in the remark, then tap \"I've paid\". We confirm your order as soon as we see the payment. Unpaid orders are cancelled automatically after the time shown, and nothing is charged.",
       },
       {
         question: "How does Cash on Delivery work?",
-        answer: "Choose Cash on Delivery at checkout. Our team calls the phone number in your delivery address to confirm the order, then we ship it. You pay the courier when it arrives. Any delivery or COD fee is shown before you place the order.",
+        answer: "Choose Cash on Delivery at checkout. Our team calls the phone number in your delivery address to confirm the order, then we ship it. You pay the courier when it arrives.",
       },
       {
         question: "Why was my Cash on Delivery order not confirmed?",
@@ -49,7 +49,7 @@ export const FAQ_CATEGORIES = [
       },
       {
         question: "Can I cancel my order?",
-        answer: "Yes. Open My Orders and cancel it any time before it ships. After it ships, please contact us.",
+        answer: "Yes. Open My Orders and cancel it any time before it ships. If you already paid by KHQR, contact us and we will cancel it and refund you.",
       },
       {
         question: "Can I inspect the item before accepting it?",

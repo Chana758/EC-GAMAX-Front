@@ -59,6 +59,13 @@ export const mapOrder = (o) => ({
   shippingFee: o.shipping_fee,
   codFee: o.cod_fee,
   total: o.total,
+  paymentAmount: o.payment_amount,     // KHQR: exact amount to transfer
+  paymentCurrency: o.payment_currency, // KHR or USD
+  paymentReference: o.payment_reference,
+  paymentDueAt: o.payment_due_at,
+  paymentSubmittedAt: o.payment_submitted_at,
+  paidAt: o.paid_at,
+  awaitsPayment: o.awaits_payment,
   itemCount: o.item_count,
   address: {
     fullName: o.shipping?.name,
@@ -102,8 +109,18 @@ export const itemErrors = (errors = {}) =>
 
 export const PAYMENT_LABELS = {
   cod: "Cash on Delivery",
-  khqr: "KHQR",
+  khqr: "KHQR (Bakong)",
   aba: "ABA PayWay (Card)",
+};
+
+// One line about the money, for the customer
+export const paymentStatusText = (order) => {
+  if (order.paymentStatus === "paid") return "Paid";
+  if (order.paymentStatus === "refunded") return "Refunded";
+  if (order.paymentMethod === "cod") return "Pay the courier when you receive your order.";
+  if (order.paymentStatus === "submitted") return "Payment sent. We are checking it.";
+  if (order.status === "cancelled") return "Not paid.";
+  return "Waiting for your payment.";
 };
 
 // Why Cash on Delivery can't be used (null = it can). The server checks the same rules.

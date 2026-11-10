@@ -22,7 +22,7 @@ const Home = () => {
     <div className="w-full bg-[#fbfbfb]">
       {/* Shipping text uses the shared constant so it matches cart/FAQ */}
       <AnnouncementBar
-        text={`🎮 Genuine Products With Official Warranty 🚛 Free Delivery in Cambodia Over $${FREE_SHIPPING_THRESHOLD} 💵 Cash on Delivery: Pay When It Arrives`}
+        text={`🎮 Genuine Products With Official Warranty 🚛 Free Delivery in Cambodia Over $${FREE_SHIPPING_THRESHOLD} 💳 Pay With KHQR or Cash on Delivery`}
       />
 
       <HeroSection images={HERO_IMAGES} />
