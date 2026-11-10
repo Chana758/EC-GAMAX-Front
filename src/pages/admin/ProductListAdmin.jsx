@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Plus, Search, Pencil, Trash2, Layers, ImageOff } from 'lucide-react';
 import productAdminApi from '../../api/productAdminApi';
 import categoryAdminApi from '../../api/categoryAdminApi';
@@ -18,7 +18,15 @@ export default function ProductListAdmin({ startWithForm = false }) {
   const [loading, setLoading] = useState(true);
 
   const [page, setPage] = useState(1);
-  const [search, setSearch] = useState('');
+  // ?search= comes from the header search
+  const [params] = useSearchParams();
+  const urlSearch = params.get('search');
+  const [search, setSearch] = useState(urlSearch ?? '');
+  const [seenSearch, setSeenSearch] = useState(urlSearch);
+  if (urlSearch !== seenSearch) {
+    setSeenSearch(urlSearch);
+    if (urlSearch !== null) setSearch(urlSearch);
+  }
   const debounced = useDebounced(search);
   const [categoryId, setCategoryId] = useState('');
   const [status, setStatus] = useState('');

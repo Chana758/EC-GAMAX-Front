@@ -6,6 +6,7 @@ import {
   PackagePlus, ImagePlus, FolderPlus, Zap,
 } from 'lucide-react';
 import usePermission from '../../hooks/usePermission';
+import useOrderSummary from '../../hooks/useOrderSummary';
 import useSidebarCollapse from '../../hooks/useSidebarCollapse';
 import { PERMISSION as P } from '../../../utils/adminConstants';
 
@@ -27,7 +28,8 @@ const GROUPS = [
   {
     key: 'sales',
     items: [
-      { to: '/admin/orders', label: 'Orders', icon: ShoppingBag, perm: P.ORDER, badge: 12 },
+      // badgeKey: number from GET /admin/orders/summary (orders waiting for staff)
+      { to: '/admin/orders', label: 'Orders', icon: ShoppingBag, perm: P.ORDER, badgeKey: 'needs_action' },
       { to: '/admin/coupons', label: 'Coupons', icon: Ticket, perm: P.COUPON },
       { to: '/admin/reviews', label: 'Reviews', icon: Star, perm: P.REVIEW },
       { to: '/admin/reports', label: 'Sales report', icon: BarChart3, perm: P.REPORT },
@@ -141,6 +143,7 @@ const AdminSidebar = () => {
   const { collapsed, toggle } = useSidebarCollapse();
   const { hasPermission } = usePermission();
   const shortScreen = useShortScreen(820);
+  const summary = useOrderSummary();
 
   // Ctrl / ⌘ + B toggles the sidebar
   useEffect(() => {
@@ -190,7 +193,10 @@ const AdminSidebar = () => {
             className={gi > 0 ? `mt-3 border-t border-white/5 pt-3 ${collapsed ? 'mx-2' : ''}` : ''}
           >
             <div className="space-y-1.5">
-              {g.items.map(({ to, label, icon: Icon, end, badge }) => (
+              {g.items.map(({ to, label, icon: Icon, end, badgeKey }) => {
+                const count = badgeKey ? summary?.[badgeKey] ?? 0 : 0;
+                const badge = count > 99 ? '99+' : count;
+                return (
                 <NavLink
                   key={to}
                   to={to}
@@ -216,7 +222,7 @@ const AdminSidebar = () => {
                         }`}
                       />
                       {!collapsed && <span className="flex-1 truncate">{label}</span>}
-                      {badge && !collapsed && (
+                      {count > 0 && !collapsed && (
                         <span
                           className={`rounded-full px-2 py-0.5 text-[11px] font-bold text-white ${
                             isActive ? 'bg-white/25' : 'bg-[#E55300]'
@@ -225,7 +231,7 @@ const AdminSidebar = () => {
                           {badge}
                         </span>
                       )}
-                      {badge && collapsed && (
+                      {count > 0 && collapsed && (
                         <span
                           className={`absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full ring-2 ${
                             isActive ? 'bg-white ring-[#E55300]' : 'bg-[#E55300] ring-[#0B1020]'
@@ -235,7 +241,8 @@ const AdminSidebar = () => {
                     </>
                   )}
                 </NavLink>
-              ))}
+                );
+              })}
             </div>
           </div>
         ))}

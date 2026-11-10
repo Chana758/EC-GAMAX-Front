@@ -3,47 +3,35 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   Bell,
-  Search,
   ChevronDown,
   Settings,
   Store,
   LogOut,
-  ShoppingBag,
-  PackageX,
-  Star,
   Menu,
+  CheckCircle2,
+  ChevronRight,
 } from 'lucide-react';
 import authApi from '../../api/authApi'; 
 import { logout } from '../../features/auth/authSlice';
 import useSidebarCollapse from '../../hooks/useSidebarCollapse';
 import useDropdown from '../../hooks/usedropdown';
+import useOrderSummary from '../../hooks/useOrderSummary';
+import usePermission from '../../hooks/usePermission';
 import Avatar from '../common/Avatar';
 import AdminBreadcrumb from './AdminBreadcrumb'; 
+import AdminSearch from './AdminSearch';
+import { ORDER_VIEWS, viewLink } from '../admin/OrderBits';
+import { PERMISSION as P } from '../../../utils/adminConstants';
+
 // ====== DATA ======
 
-const NOTIFICATIONS = [
-  {
-    id: 1,
-    icon: ShoppingBag,
-    text: 'New order #GMX-10482 placed',
-    time: '2 min ago',
-    unread: true,
-  },
-  {
-    id: 2,
-    icon: PackageX,
-    text: 'RTX 4070 Ti is out of stock',
-    time: '1 hour ago',
-    unread: true,
-  },
-  {
-    id: 3,
-    icon: Star,
-    text: 'New review waiting for approval',
-    time: 'Yesterday',
-    unread: false,
-  },
-];
+// Bell text per order shortcut ("3 orders to call")
+const NOTIFICATION_TEXT = {
+  to_call: (n) => `${n} COD ${n === 1 ? 'order' : 'orders'} to confirm by phone`,
+  payment_to_check: (n) => `${n} KHQR ${n === 1 ? 'payment' : 'payments'} to check in the bank app`,
+  to_refund: (n) => `${n} ${n === 1 ? 'order needs' : 'orders need'} a refund`,
+  to_ship: (n) => `${n} ${n === 1 ? 'order' : 'orders'} to pack and ship`,
+};
 
 // ====== SHARED STYLES ======
 
@@ -82,11 +70,19 @@ export default function AdminHeader() {
   const notificationDropdown = useDropdown();
   const profileDropdown = useDropdown();
 
-  const unreadCount = NOTIFICATIONS.filter(
-    (notification) => notification.unread
-  ).length;
+  // 4. Notifications = orders that need someone (refreshed every minute)
+  const { hasPermission } = usePermission();
+  const summary = useOrderSummary();
+  const notifications = hasPermission(P.ORDER)
+    ? ORDER_VIEWS.filter((view) => summary?.[view.key] > 0).map((view) => ({
+        ...view,
+        text: NOTIFICATION_TEXT[view.key](summary[view.key]),
+        urgent: view.key !== 'to_ship',
+      }))
+    : [];
+  const unreadCount = hasPermission(P.ORDER) ? summary?.needs_action ?? 0 : 0;
 
-  // 4. Open one dropdown and close the other
+  // 5. Open one dropdown and close the other
   const toggleNotifications = () => {
     notificationDropdown.setOpen((isOpen) => !isOpen);
     profileDropdown.setOpen(false);
@@ -97,7 +93,7 @@ export default function AdminHeader() {
     notificationDropdown.setOpen(false);
   };
 
-  // 5. Log out
+  // 6. Log out
    const handleLogout = async () => {
       try {
         await authApi.logout();      
@@ -136,22 +132,8 @@ export default function AdminHeader() {
       {/* RIGHT: Search, store, notifications, profile */}
       <div className="flex items-center gap-3 lg:gap-4">
 
-        {/* SEARCH */}
-        <label className="group hidden items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 px-4 py-2.5 transition-all focus-within:border-[#E55300] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#E55300]/20 md:flex">
-          <Search
-            size={17}
-            className="text-slate-400 transition-colors group-focus-within:text-[#E55300]"
-          />
-
-          <input
-            placeholder="Search orders, products..."
-            className="w-56 bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400 lg:w-60"
-          />
-
-          <kbd className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-bold text-slate-400 shadow-2xs">
-            ⌘K
-          </kbd>
-        </label>
+        {/* SEARCH (orders + products, ⌘K) */}
+        <AdminSearch />
 
         {/* STORE LINK */}
         <Link
@@ -179,7 +161,7 @@ export default function AdminHeader() {
 
             {unreadCount > 0 && (
               <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-[#E55300] px-1 text-[10px] font-extrabold text-white ring-2 ring-white">
-                {unreadCount}
+                {unreadCount > 99 ? '99+' : unreadCount}
               </span>
             )}
           </button>
@@ -189,22 +171,35 @@ export default function AdminHeader() {
 
               <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-5 py-4">
                 <p className="text-sm font-bold text-slate-800">
-                  Notifications
+                  Needs your attention
                 </p>
 
-                <button className="text-xs font-bold text-[#E55300] hover:underline">
-                  Mark all read
-                </button>
+                <Link
+                  to="/admin/orders"
+                  onClick={() => notificationDropdown.setOpen(false)}
+                  className="text-xs font-bold text-[#E55300] hover:underline"
+                >
+                  All orders
+                </Link>
               </div>
 
-              <ul className="max-h-80 overflow-y-auto p-2">
-                {NOTIFICATIONS.map((notification) => (
-                  <NotificationItem
-                    key={notification.id}
-                    notification={notification}
-                  />
-                ))}
-              </ul>
+              {notifications.length === 0 ? (
+                <div className="flex flex-col items-center gap-2 px-5 py-8 text-center">
+                  <CheckCircle2 size={28} className="text-emerald-500" />
+                  <p className="text-sm font-semibold text-slate-700">All caught up</p>
+                  <p className="text-xs text-slate-400">No orders are waiting for you.</p>
+                </div>
+              ) : (
+                <ul className="max-h-80 overflow-y-auto p-2">
+                  {notifications.map((notification) => (
+                    <NotificationItem
+                      key={notification.key}
+                      notification={notification}
+                      onOpen={() => notificationDropdown.setOpen(false)}
+                    />
+                  ))}
+                </ul>
+              )}
             </div>
           )}
         </div>
@@ -271,7 +266,7 @@ export default function AdminHeader() {
               {/* Account settings */}
               <div className="space-y-1 p-2">
                 <Link
-                  to="/admin/settings"
+                  to="/settings"
                   onClick={() => profileDropdown.setOpen(false)}
                   className={menuItem}
                 >
@@ -301,23 +296,31 @@ export default function AdminHeader() {
 
 // ====== SMALL COMPONENT ======
 
-function NotificationItem({ notification }) {
-  const { icon: Icon, text, time, unread } = notification;
+function NotificationItem({ notification, onOpen }) {
+  const { icon: Icon, text, hint, tone, urgent } = notification;
 
   return (
-    <li className="flex cursor-pointer items-center gap-3 rounded-2xl p-3 transition-colors hover:bg-slate-50">
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-orange-100 text-[#E55300]">
-        <Icon size={18} />
-      </span>
+    <li>
+      <Link
+        to={viewLink(notification)}
+        onClick={onOpen}
+        className="flex items-center gap-3 rounded-2xl p-3 transition-colors hover:bg-slate-50"
+      >
+        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${tone}`}>
+          <Icon size={18} />
+        </span>
 
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-slate-800">{text}</p>
-        <p className="text-xs text-slate-400">{time}</p>
-      </div>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold text-slate-800">{text}</p>
+          <p className="text-xs text-slate-400">{hint}</p>
+        </div>
 
-      {unread && (
-        <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#E55300]" />
-      )}
+        {urgent ? (
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#E55300]" />
+        ) : (
+          <ChevronRight size={16} className="shrink-0 text-slate-300" />
+        )}
+      </Link>
     </li>
   );
 }

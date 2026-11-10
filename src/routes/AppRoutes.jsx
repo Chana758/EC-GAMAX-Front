@@ -29,6 +29,9 @@ import AdminLayout from '../components/layout/AdminLayout';
 import Dashboard from '../pages/Dashboard';
 import CategoryManage from '../pages/admin/CategoryManage';
 import ProductListAdmin from '../pages/admin/ProductListAdmin';
+import OrderListAdmin from '../pages/admin/OrderListAdmin';
+import OrderDetailAdmin from '../pages/admin/OrderDetailAdmin';
+import AdminComingSoon from '../pages/admin/AdminComingSoon';
 const AppRoutes = () => {
   return (
     <Routes>
@@ -65,6 +68,12 @@ const AppRoutes = () => {
 
         <Route path='categories' element={<CategoryManage />} />
         <Route path='categories/new' element={<CategoryManage startWithForm />} />
+
+        <Route path='orders' element={<OrderListAdmin />} />
+        <Route path='orders/:number' element={<OrderDetailAdmin />} />
+
+        {/* Menu pages not built yet */}
+        <Route path='*' element={<AdminComingSoon />} />
       </Route>
 
       <Route path='*' element={<NotFound />} />
