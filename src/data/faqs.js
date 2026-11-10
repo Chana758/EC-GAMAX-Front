@@ -1,16 +1,5 @@
 import { Truck, ShieldCheck, Wrench, CreditCard } from "lucide-react";
-import {
-  FREE_SHIPPING_THRESHOLD,
-  COD_TIERS,
-  COD_FULL_MAX,
-  COD_LIMIT,
-  POLICY,
-} from "../../utils/constants";
-
-// "30% for orders up to $2000, 50% for orders up to $5000"
-const depositText = COD_TIERS.filter((t) => t.deposit > 0)
-  .map((t) => `${t.deposit}% for orders up to $${t.max}`)
-  .join(", ");
+import { FREE_SHIPPING_THRESHOLD, POLICY } from "../../utils/constants";
 
 // Single source of truth for FAQs (FAQs page + home preview).
 // icon = component (not element), so this file needs no JSX.
@@ -42,33 +31,29 @@ export const FAQ_CATEGORIES = [
     items: [
       {
         question: "What payment methods are available?",
-        answer: `We accept KHQR (scan with any Bakong / banking app), ABA PayWay (Visa, Mastercard, UnionPay, ABA account) and Cash on Delivery. COD is available for orders up to $${COD_FULL_MAX}; larger orders up to $${COD_LIMIT} need a deposit.`,
+        answer: "Right now we accept Cash on Delivery: you pay the courier when your order arrives. A small COD fee may apply depending on your province, and it is always shown before you place the order.",
         preview: true,
-        previewAnswer: "We accept KHQR, ABA PayWay (cards) and Cash on Delivery.",
+        previewAnswer: "Cash on Delivery: you pay when your order arrives.",
       },
       {
-        question: "Is my payment information safe?",
-        answer: "Yes. GAMMAX never sees or stores your card details — card and ABA payments are processed directly through ABA PayWay's secure, bank-hosted checkout, and KHQR payments go through your own banking app.",
+        question: "Do I pay anything before delivery?",
+        answer: "No. Place your order, our team calls you to confirm it, and you pay when you receive it.",
       },
       {
         question: "How does Cash on Delivery work?",
-        answer: `Choose Cash on Delivery at checkout. Orders up to $${COD_FULL_MAX} are paid fully on delivery. Larger orders need a deposit paid by KHQR first (${depositText}), and the rest is paid on delivery. Orders above $${COD_LIMIT} must be paid in full before shipping. A COD fee may apply by province and is shown before you place the order. Our team will call the phone number you provided to confirm the order before we ship it.`,
+        answer: "Choose Cash on Delivery at checkout. Our team calls the phone number in your delivery address to confirm the order, then we ship it. You pay the courier when it arrives. Any delivery or COD fee is shown before you place the order.",
       },
       {
         question: "Why was my Cash on Delivery order not confirmed?",
         answer: "COD orders are only shipped after our team confirms them by phone. If we can't reach you, the order stays on hold and may be cancelled. Contact support if you missed our call.",
       },
       {
-      question: "What happens to my payment if the order is cancelled?",
-      answer: `${POLICY.refundIfShopCancels} ${POLICY.depositNonRefundable}`,
+        question: "Can I cancel my order?",
+        answer: "Yes. Open My Orders and cancel it any time before it ships. After it ships, please contact us.",
       },
       {
         question: "Can I inspect the item before accepting it?",
-        answer: `${POLICY.inspectBeforeAccept} This applies to every payment method.`,
-      },
-      {
-        question: "Is there a benefit to paying in full online?",
-        answer: "Yes. Orders paid in full by KHQR or ABA PayWay get free delivery and no COD fee.",
+        answer: `${POLICY.inspectBeforeAccept} This applies to every order.`,
       },
     ],
   },

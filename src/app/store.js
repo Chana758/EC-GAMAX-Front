@@ -2,13 +2,34 @@ import { configureStore } from "@reduxjs/toolkit";
 import productReducer from "../features/products/ProductSlice";
 import cartReducer from "../features/cart/cartSlice";
 import authReducer from "../features/auth/authSlice";
-import favoriteReducer from "../features/favorites/favoriteSlice"; 
+import favoriteReducer from "../features/favorites/favoriteSlice";
+import { storage } from "../../utils/storage";
+
+// The cart survives a page refresh. Only ids, quantities and display info are kept:
+// checkout always gets prices and stock from the server.
+const CART_KEY = "cart";
+const savedItems = storage.get(CART_KEY, null)?.items;
 
 export const store = configureStore({
   reducer: {
     cart: cartReducer,
     product: productReducer,
     auth: authReducer,
-    favorite: favoriteReducer, 
+    favorite: favoriteReducer,
   },
+  preloadedState: Array.isArray(savedItems)
+    ? { cart: { items: savedItems, couponCode: null, discountPercent: 0 } }
+    : undefined,
+});
+
+let lastItems = store.getState().cart.items;
+store.subscribe(() => {
+  const { items } = store.getState().cart;
+  if (items === lastItems) return;
+  lastItems = items;
+  try {
+    storage.set(CART_KEY, { items });
+  } catch {
+    // storage full or blocked (private mode): the cart still works for this visit
+  }
 });

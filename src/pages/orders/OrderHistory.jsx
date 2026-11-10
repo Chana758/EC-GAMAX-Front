@@ -1,41 +1,96 @@
-import React, { useState } from "react";
-import { ShoppingBag } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { ShoppingBag, RefreshCw } from "lucide-react";
 import { useDispatch } from "react-redux";
-import { storage } from "../../../utils/storage";
-import { CANCELLABLE_STATUSES, ORDER_STATUS } from "../../../utils/constants";
+import orderApi from "../../api/orderApi";
+import { mapOrder, orderItemToCartItem } from "../../../utils/mapOrder";
+import getErrorMessage from "../../../utils/getErrorMessage";
 import { addToCart } from "../../features/cart/cartSlice";
 import useToast from "../../hooks/useToast";
 import EmptyState from "../../components/common/EmptyState";
 import ConfirmModal from "../../components/common/ConfirmModal";
 import Toast from "../../components/common/Toast";
+import Button from "../../components/common/Button";
 import OrderCard from "../../components/account/OrderCard";
 
 const OrderHistory = () => {
   const dispatch = useDispatch();
   const { toast, showToast, hideToast } = useToast();
 
-  // Newest first for display; stored oldest first
-  const [orders, setOrders] = useState(() => storage.get("orders", []).slice().reverse());
+  const [orders, setOrders] = useState([]);
+  const [page, setPage] = useState({ current: 0, last: 1 });
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
   const [orderToCancel, setOrderToCancel] = useState(null);
 
-  const persistOrders = (displayOrders) => {
-    storage.set("orders", displayOrders.slice().reverse());
+  // Newest first, 10 per page; "Load more" appends the next page
+  const fetchPage = (pageNumber) =>
+    orderApi
+      .list(pageNumber)
+      .then(({ data, meta }) => {
+        const mapped = data.map(mapOrder);
+        setOrders((list) => (pageNumber === 1 ? mapped : [...list, ...mapped]));
+        setPage({ current: meta.current_page, last: meta.last_page });
+        setError("");
+      })
+      .catch((err) => setError(getErrorMessage(err)))
+      .finally(() => setIsLoading(false));
+
+  useEffect(() => {
+    fetchPage(1);
+  }, []); // once on open
+
+  const loadMore = () => {
+    setIsLoading(true);
+    fetchPage(page.current + 1);
   };
 
-  const handleReorder = (order) => {
-    order.items.forEach((item) => dispatch(addToCart(item)));
-    showToast(`${order.items.length} item${order.items.length > 1 ? "s" : ""} added to your bag!`);
+  // The list has no items: fetch the order, then add its lines to the cart
+  const handleReorder = async (order) => {
+    try {
+      const full = mapOrder(await orderApi.get(order.orderNumber));
+      full.items.forEach((item) => {
+        for (let n = 0; n < item.quantity; n++) dispatch(addToCart(orderItemToCartItem(item)));
+      });
+      showToast(`${full.itemCount} item${full.itemCount > 1 ? "s" : ""} added to your bag!`);
+    } catch (err) {
+      showToast(getErrorMessage(err), "error");
+    }
   };
 
-  const handleCancelConfirm = () => {
-    const updated = orders.map((o) =>
-      o.orderNumber === orderToCancel ? { ...o, status: ORDER_STATUS.CANCELLED } : o
-    );
-    setOrders(updated);
-    persistOrders(updated);
+  const handleCancelConfirm = async () => {
+    const number = orderToCancel;
     setOrderToCancel(null);
-    showToast("Order cancelled.", "info");
+    try {
+      const updated = mapOrder(await orderApi.cancel(number));
+      setOrders((list) => list.map((o) => (o.orderNumber === number ? { ...o, ...updated, itemCount: o.itemCount } : o)));
+      showToast("Order cancelled.", "info");
+    } catch (err) {
+      showToast(getErrorMessage(err), "error");
+    }
   };
+
+  if (isLoading && orders.length === 0) {
+    return (
+      <div className="min-h-screen bg-[#fbfbfb] py-12 px-6 md:px-20">
+        <div className="max-w-4xl mx-auto space-y-4" aria-busy="true">
+          {[0, 1, 2].map((n) => (
+            <div key={n} className="h-28 rounded-[2rem] bg-gray-100 animate-pulse" />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (error && orders.length === 0) {
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 px-4 text-center">
+        <p className="font-bold text-gray-500">{error}</p>
+        <Button variant="outline" icon={RefreshCw} iconPosition="left" onClick={() => { setIsLoading(true); fetchPage(1); }}>
+          Try again
+        </Button>
+      </div>
+    );
+  }
 
   if (orders.length === 0) {
     return (
@@ -62,14 +117,18 @@ const OrderHistory = () => {
               key={order.orderNumber}
               order={order}
               onReorder={() => handleReorder(order)}
-              onCancel={
-                CANCELLABLE_STATUSES.includes(order.status)
-                  ? () => setOrderToCancel(order.orderNumber)
-                  : null
-              }
+              onCancel={order.canCancel ? () => setOrderToCancel(order.orderNumber) : null}
             />
           ))}
         </div>
+
+        {page.current < page.last && (
+          <div className="flex justify-center mt-8">
+            <Button variant="outline" onClick={loadMore} disabled={isLoading}>
+              {isLoading ? "Loading..." : "Load more"}
+            </Button>
+          </div>
+        )}
       </div>
 
       <ConfirmModal
@@ -77,7 +136,7 @@ const OrderHistory = () => {
         onClose={() => setOrderToCancel(null)}
         onConfirm={handleCancelConfirm}
         title="Cancel this order?"
-        description="This will mark the order as cancelled. This can't be undone."
+        description="This will cancel the order and can't be undone."
         confirmLabel="Cancel Order"
         cancelLabel="Keep Order"
       />

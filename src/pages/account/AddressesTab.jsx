@@ -1,48 +1,56 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { MapPin } from "lucide-react";
-import { storage } from "../../../utils/storage";
+import orderApi from "../../api/orderApi";
+import { mapAddress, toAddressBody } from "../../../utils/mapOrder";
+import getErrorMessage from "../../../utils/getErrorMessage";
 import AddressSelector from "../../components/checkout/AddressSelector";
 import ShippingForm from "../../components/checkout/ShippingForm";
 import ConfirmModal from "../../components/common/ConfirmModal";
 
+// Saved delivery addresses (same list as checkout), stored on the server
 const AddressesTab = ({ showToast }) => {
-  const [addresses, setAddresses] = useState(() => storage.get("addresses", []));
+  const [addresses, setAddresses] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingAddress, setEditingAddress] = useState(null);
   const [addressToDelete, setAddressToDelete] = useState(null);
-  const [duplicateWarning, setDuplicateWarning] = useState(false);
 
-  const isDuplicateAddress = (candidate, excludeId) =>
-    addresses.some(
-      (a) =>
-        a.id !== excludeId &&
-        a.phone.trim() === candidate.phone.trim() &&
-        a.address.trim().toLowerCase() === candidate.address.trim().toLowerCase()
-    );
+  const fetchAddresses = () =>
+    orderApi
+      .addresses()
+      .then((list) => {
+        setAddresses(list.map(mapAddress));
+        setError("");
+      })
+      .catch((err) => setError(getErrorMessage(err)))
+      .finally(() => setIsLoading(false));
 
-  const handleSaveAddress = (addr) => {
-    if (isDuplicateAddress(addr, addr.id)) {
-      setDuplicateWarning(true);
-      return;
-    }
-    const isEditing = addresses.some((a) => a.id === addr.id);
-    const updated = isEditing
-      ? addresses.map((a) => (a.id === addr.id ? addr : a))
-      : [...addresses, addr];
+  useEffect(() => {
+    fetchAddresses();
+  }, []); // once on open
 
-    setAddresses(updated);
-    storage.set("addresses", updated);
+  // Errors are thrown back to ShippingForm, which shows them under the fields
+  const handleSaveAddress = async (form) => {
+    const isEditing = !!form.id;
+    if (isEditing) await orderApi.updateAddress(form.id, toAddressBody(form));
+    else await orderApi.createAddress(toAddressBody(form));
+
+    await fetchAddresses();
     setShowAddForm(false);
     setEditingAddress(null);
     showToast?.(isEditing ? "Address updated!" : "Address added!");
   };
 
-  const handleDeleteAddress = (id) => {
-    const updated = addresses.filter((a) => a.id !== id);
-    setAddresses(updated);
-    storage.set("addresses", updated);
+  const handleDeleteAddress = async (id) => {
     setAddressToDelete(null);
-    showToast?.("Address removed.", "info");
+    try {
+      await orderApi.deleteAddress(id);
+      await fetchAddresses(); // another address may have become the default
+      showToast?.("Address removed.", "info");
+    } catch (err) {
+      showToast?.(getErrorMessage(err), "error");
+    }
   };
 
   const handleEdit = (addr) => {
@@ -62,18 +70,20 @@ const AddressesTab = ({ showToast }) => {
           <h3 className="text-xl font-black uppercase italic tracking-tighter text-gray-900 flex items-center gap-2">
             <MapPin size={20} className="text-orange-600" /> Saved Addresses
           </h3>
-          <p className="text-gray-400 text-xs font-medium mt-1">
-            Manage the delivery addresses used at checkout.
-          </p>
+          <p className="text-gray-400 text-xs font-medium mt-1">Manage the delivery addresses used at checkout.</p>
         </div>
       </div>
 
-      {showAddForm ? (
-        <ShippingForm
-          onSubmit={handleSaveAddress}
-          onCancel={handleCancelForm}
-          initialValues={editingAddress}
-        />
+      {error && <p className="mb-4 text-xs font-bold text-red-500">{error}</p>}
+
+      {isLoading ? (
+        <div className="space-y-3" aria-busy="true">
+          {[0, 1].map((n) => (
+            <div key={n} className="h-24 rounded-2xl bg-gray-100 animate-pulse" />
+          ))}
+        </div>
+      ) : showAddForm ? (
+        <ShippingForm onSubmit={handleSaveAddress} onCancel={handleCancelForm} initialValues={editingAddress} />
       ) : (
         <AddressSelector
           addresses={addresses}
@@ -91,16 +101,6 @@ const AddressesTab = ({ showToast }) => {
         title="Remove this address?"
         description="This address will be removed from your saved list."
         confirmLabel="Remove"
-      />
-
-      <ConfirmModal
-        isOpen={duplicateWarning}
-        onClose={() => setDuplicateWarning(false)}
-        onConfirm={() => setDuplicateWarning(false)}
-        title="Address already saved"
-        description="You already have an address with this phone number and street address."
-        confirmLabel="Got it"
-        cancelLabel="Close"
       />
     </div>
   );

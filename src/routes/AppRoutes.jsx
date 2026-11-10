@@ -48,8 +48,8 @@ const AppRoutes = () => {
       <Route path='/forgot-password' element={<ForgotPassword />} />
       <Route path='/reset-password' element={<ResetPassword />} />
       <Route path='/cart' element={<CartPage />} />
-      <Route path='/checkout' element={<Checkout />} />
-      <Route path='/order-success/:orderNumber' element={<OrderSuccess />} />
+      <Route path='/checkout' element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
+      <Route path='/order-success/:orderNumber' element={<ProtectedRoute><OrderSuccess /></ProtectedRoute>} />
       <Route path='/orders' element={<ProtectedRoute><OrderHistory /></ProtectedRoute>} />
       <Route path='/orders/:orderNumber' element={<ProtectedRoute><OrderDetails /></ProtectedRoute>} />
       <Route path='/favorites' element={<ProtectedRoute><Favorites /></ProtectedRoute>} />

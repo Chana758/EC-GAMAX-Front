@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, RotateCcw, XCircle, PhoneCall } from "lucide-react";
+import { useParams, useNavigate, Link } from "react-router-dom";
+import { ArrowLeft, RotateCcw, XCircle, PhoneCall, MessageSquare } from "lucide-react";
 import { useDispatch } from "react-redux";
-import { storage } from "../../../utils/storage";
+import orderApi from "../../api/orderApi";
+import { mapOrder, orderItemToCartItem, PAYMENT_LABELS } from "../../../utils/mapOrder";
 import { formatCurrency } from "../../../utils/formatCurrency";
 import { formatDate } from "../../../utils/formatDate";
-import { CANCELLABLE_STATUSES, ORDER_STATUS } from "../../../utils/constants";
+import getErrorMessage from "../../../utils/getErrorMessage";
 import { addToCart } from "../../features/cart/cartSlice";
 import useToast from "../../hooks/useToast";
 import OrderStatusTimeline from "../../components/account/OrderStatusTimeline";
@@ -20,51 +21,59 @@ const OrderDetails = () => {
   const dispatch = useDispatch();
   const { toast, showToast, hideToast } = useToast();
 
-  const [order, setOrder] = useState(() => {
-    const orders = storage.get("orders", []);
-    return orders.find((o) => o.orderNumber === orderNumber) || null;
-  });
-  const [showCancelConfirm, setShowCancelConfirm] = useState(false);
+  const [order, setOrder] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [showCancelConfirm, setShowCancelConfirm] = useState(false);
+  const [isCancelling, setIsCancelling] = useState(false);
 
   useEffect(() => {
-    setIsLoading(true);
-    const timer = setTimeout(() => setIsLoading(false), 350);
-    return () => clearTimeout(timer);
+    let alive = true;
+    orderApi
+      .get(orderNumber)
+      .then((data) => alive && setOrder(mapOrder(data)))
+      .catch(() => alive && setOrder(null))
+      .finally(() => alive && setIsLoading(false));
+    return () => {
+      alive = false;
+    };
   }, [orderNumber]);
 
   const handleReorder = () => {
-    order.items.forEach((item) => dispatch(addToCart(item)));
-    showToast(`${order.items.length} item${order.items.length > 1 ? "s" : ""} added to your bag!`);
+    order.items.forEach((item) => {
+      for (let n = 0; n < item.quantity; n++) dispatch(addToCart(orderItemToCartItem(item)));
+    });
+    showToast(`${order.itemCount} item${order.itemCount > 1 ? "s" : ""} added to your bag!`);
   };
 
-  const handleCancelConfirm = () => {
-    const orders = storage.get("orders", []);
-    const updated = orders.map((o) =>
-      o.orderNumber === orderNumber ? { ...o, status: ORDER_STATUS.CANCELLED } : o
-    );
-    storage.set("orders", updated);
-    setOrder((prev) => ({ ...prev, status: ORDER_STATUS.CANCELLED }));
+  const handleCancelConfirm = async () => {
     setShowCancelConfirm(false);
-    showToast("Order cancelled.", "info");
+    setIsCancelling(true);
+    try {
+      setOrder(mapOrder(await orderApi.cancel(orderNumber)));
+      showToast("Order cancelled.", "info");
+    } catch (err) {
+      showToast(getErrorMessage(err), "error");
+    } finally {
+      setIsCancelling(false);
+    }
   };
 
   if (isLoading) return <OrderDetailsSkeleton />;
 
   if (!order) {
     return (
-      <div className="text-center py-20">
+      <div className="text-center py-20 space-y-6">
         <p className="font-bold text-gray-500">Order not found.</p>
+        <Button variant="outline" onClick={() => navigate("/orders")}>
+          My Orders
+        </Button>
       </div>
     );
   }
 
-  const canCancel = CANCELLABLE_STATUSES.includes(order.status);
   const isCod = order.paymentMethod === "cod";
-  const awaitingCall = order.status === ORDER_STATUS.PENDING_CONFIRMATION;
-
-  // The timeline doesn't know "pending_confirmation" yet, so show it as "pending"
-  const timelineStatus = order.status;
+  const awaitingCall = order.status === "pending_confirmation";
+  const isCancelled = order.status === "cancelled";
 
   return (
     <div className="min-h-screen bg-[#fbfbfb] py-12 px-6 md:px-20">
@@ -79,16 +88,12 @@ const OrderDetails = () => {
         <div className="bg-white rounded-[2.5rem] p-8 md:p-10 border border-gray-100 shadow-sm">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-10">
             <div>
-              <h1 className="text-2xl font-black italic uppercase tracking-tighter text-gray-900">
-                {order.orderNumber}
-              </h1>
+              <h1 className="text-2xl font-black italic uppercase tracking-tighter text-gray-900">{order.orderNumber}</h1>
               <p className="text-xs text-gray-400 font-bold uppercase tracking-widest mt-1">
                 Placed on {formatDate(order.date)}
               </p>
             </div>
-            <p className="text-3xl font-black text-orange-600 italic tracking-tighter">
-              {formatCurrency(order.total)}
-            </p>
+            <p className="text-3xl font-black text-orange-600 italic tracking-tighter">{formatCurrency(order.total)}</p>
           </div>
 
           {/* COD: waiting for the confirmation call */}
@@ -96,19 +101,29 @@ const OrderDetails = () => {
             <div className="mb-8 flex items-start gap-3 p-5 bg-orange-50 border border-orange-100 rounded-2xl">
               <PhoneCall size={20} className="text-orange-600 shrink-0 mt-0.5" />
               <p className="text-sm font-bold text-orange-700">
-                Waiting for confirmation call. Our team will call {order.address?.phone} before shipping.
+                Waiting for our confirmation call. We will call {order.address.phone} before shipping.
               </p>
             </div>
           )}
 
-          {order.status === ORDER_STATUS.CANCELLED ? (
-            <div className="mb-10 flex items-center gap-3 p-5 bg-red-50 border border-red-100 rounded-2xl">
-              <XCircle size={20} className="text-red-500 shrink-0" />
-              <p className="text-sm font-bold text-red-600">This order has been cancelled.</p>
+          {isCancelled ? (
+            <div className="mb-10 flex items-start gap-3 p-5 bg-red-50 border border-red-100 rounded-2xl">
+              <XCircle size={20} className="text-red-500 shrink-0 mt-0.5" />
+              <div>
+                <p className="text-sm font-bold text-red-600">
+                  {order.cancelledBy === "staff" ? "This order was cancelled by GAMMAX." : "You cancelled this order."}
+                </p>
+                {order.cancelReason && <p className="text-xs text-red-500 mt-1">Reason: {order.cancelReason}</p>}
+              </div>
             </div>
           ) : (
             <div className="mb-10">
-              <OrderStatusTimeline status={timelineStatus} trackingNumber={order.trackingNumber} />
+              <OrderStatusTimeline status={order.status} trackingNumber={order.trackingNumber} />
+              {order.deliveryDays && !["shipped", "delivered"].includes(order.status) && (
+                <p className="text-xs text-gray-400 font-medium text-center mt-4">
+                  Usually delivered in {order.deliveryDays} business days after confirmation.
+                </p>
+              )}
             </div>
           )}
 
@@ -116,65 +131,74 @@ const OrderDetails = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
             <div className="p-5 rounded-2xl border border-gray-100">
               <h4 className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2">Shipping To</h4>
-              <p className="font-bold text-sm text-gray-900">{order.address?.fullName}</p>
-              <p className="text-xs text-gray-500">{order.address?.phone}</p>
+              <p className="font-bold text-sm text-gray-900">{order.address.fullName}</p>
+              <p className="text-xs text-gray-500">{order.address.phone}</p>
               <p className="text-xs text-gray-500">
-                {order.address?.address}
-                {order.address?.province ? `, ${order.address.province}` : ""}
+                {order.address.address}, {order.address.province}
               </p>
             </div>
             <div className="p-5 rounded-2xl border border-gray-100">
               <h4 className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2">Payment</h4>
-              <p className="font-bold text-sm text-gray-900 uppercase">
-                {order.paymentMethod === "cod"
-                  ? "Cash on Delivery"
-                  : order.paymentMethod === "khqr"
-                  ? "KHQR"
-                  : "ABA PayWay (Card)"}
+              <p className="font-bold text-sm text-gray-900 uppercase">{PAYMENT_LABELS[order.paymentMethod] ?? order.paymentMethod}</p>
+              <p className="text-xs text-gray-500 mt-1">
+                {order.paymentStatus === "paid"
+                  ? "Paid"
+                  : isCod
+                  ? "Pay the courier when you receive your order."
+                  : "Waiting for payment."}
               </p>
-              {isCod && (
-                <p className="text-xs text-gray-500 mt-1">Pay the courier when you receive your order.</p>
-              )}
             </div>
           </div>
 
+          {order.note && (
+            <div className="mb-8 flex items-start gap-3 p-4 bg-gray-50 border border-gray-100 rounded-2xl">
+              <MessageSquare size={16} className="text-gray-400 shrink-0 mt-0.5" />
+              <p className="text-xs text-gray-600">{order.note}</p>
+            </div>
+          )}
+
           <div className="border-t border-gray-100 pt-6">
             <h3 className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-4">
-              Items ({order.items?.length || 0})
+              Items ({order.itemCount})
             </h3>
-            <div className="space-y-3">
-              {order.items?.map((item) => (
-                <div key={item.id} className="flex justify-between text-sm">
-                  <span className="text-gray-600 font-medium">
-                    {item.title} × {item.quantity}
-                  </span>
-                  <span className="font-bold text-gray-900">
-                    {formatCurrency(item.price * item.quantity)}
-                  </span>
+            <div className="space-y-4">
+              {order.items.map((item) => (
+                <div key={item.id} className="flex items-center gap-4">
+                  {item.image && (
+                    <img src={item.image} alt="" className="w-14 h-14 object-contain rounded-xl bg-gray-50 border border-gray-100 shrink-0" />
+                  )}
+                  <div className="flex-1 min-w-0">
+                    {item.slug ? (
+                      <Link to={`/product/${item.slug}`} className="text-sm font-bold text-gray-800 hover:text-orange-600 line-clamp-2">
+                        {item.title}
+                      </Link>
+                    ) : (
+                      <p className="text-sm font-bold text-gray-800 line-clamp-2">{item.title}</p>
+                    )}
+                    <p className="text-xs text-gray-400">
+                      {formatCurrency(item.price)} × {item.quantity}
+                    </p>
+                  </div>
+                  <span className="font-bold text-sm text-gray-900">{formatCurrency(item.lineTotal)}</span>
                 </div>
               ))}
             </div>
 
-            {/* Price breakdown (older orders may not have these fields) */}
             <div className="mt-6 pt-4 border-t border-gray-100 space-y-2 text-sm">
-              {order.subtotal != null && (
-                <div className="flex justify-between text-gray-500">
-                  <span>Subtotal</span>
-                  <span>{formatCurrency(order.subtotal)}</span>
-                </div>
-              )}
+              <div className="flex justify-between text-gray-500">
+                <span>Subtotal</span>
+                <span>{formatCurrency(order.subtotal)}</span>
+              </div>
               {order.discountAmount > 0 && (
                 <div className="flex justify-between text-gray-500">
-                  <span>Discount{order.couponCode ? ` (${order.couponCode})` : ""}</span>
+                  <span>Discount</span>
                   <span className="text-green-600">-{formatCurrency(order.discountAmount)}</span>
                 </div>
               )}
-              {order.shippingFee != null && (
-                <div className="flex justify-between text-gray-500">
-                  <span>Shipping</span>
-                  <span>{order.shippingFee === 0 ? "Free" : formatCurrency(order.shippingFee)}</span>
-                </div>
-              )}
+              <div className="flex justify-between text-gray-500">
+                <span>Shipping</span>
+                <span>{order.shippingFee === 0 ? "Free" : formatCurrency(order.shippingFee)}</span>
+              </div>
               {order.codFee > 0 && (
                 <div className="flex justify-between text-gray-500">
                   <span>COD Fee</span>
@@ -190,17 +214,18 @@ const OrderDetails = () => {
 
           <div className="flex flex-col sm:flex-row gap-3 mt-10 pt-8 border-t border-gray-100">
             <Button variant="outline" icon={RotateCcw} iconPosition="left" onClick={handleReorder}>
-              Reorder
+              Buy Again
             </Button>
-            {canCancel && (
+            {order.canCancel && (
               <Button
                 variant="outline"
                 icon={XCircle}
                 iconPosition="left"
                 className="!text-red-500 hover:!border-red-300 hover:!text-red-600"
                 onClick={() => setShowCancelConfirm(true)}
+                disabled={isCancelling}
               >
-                Cancel Order
+                {isCancelling ? "Cancelling..." : "Cancel Order"}
               </Button>
             )}
           </div>
@@ -212,7 +237,7 @@ const OrderDetails = () => {
         onClose={() => setShowCancelConfirm(false)}
         onConfirm={handleCancelConfirm}
         title="Cancel this order?"
-        description="This will mark the order as cancelled. This can't be undone."
+        description="This will cancel the order and can't be undone."
         confirmLabel="Cancel Order"
         cancelLabel="Keep Order"
       />

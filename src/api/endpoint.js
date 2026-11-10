@@ -39,6 +39,7 @@ const ENDPOINTS = {
 
   // Orders
   ORDERS: '/orders',
+  ORDER_QUOTE: '/orders/quote',
   ORDER_DETAIL: (orderNo) => `/orders/${orderNo}`,
   ORDER_CANCEL: (orderNo) => `/orders/${orderNo}/cancel`,
 

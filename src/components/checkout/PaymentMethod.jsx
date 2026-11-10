@@ -1,113 +1,77 @@
 import React from "react";
-import { Wallet, ShieldCheck, Banknote, QrCode, BadgeCheck } from "lucide-react";
+import { ShieldCheck, Banknote, QrCode, Wallet, BadgeCheck } from "lucide-react";
 import { formatCurrency } from "../../../utils/formatCurrency";
-import {
-  getProvince,
-  getCodMode,
-  getDepositPercent,
-  calcDeposit,
-  COD_FULL_MAX,
-  COD_LIMIT,
-  COD_CASHLESS_ABOVE,
-  PREPAID_BENEFITS,
-  POLICY,
-} from "../../../utils/constants";
+import { POLICY } from "../../../utils/constants";
+import { codUnavailableReason } from "../../../utils/mapOrder";
 
-const PaymentMethod = ({ selected, onSelect, province, total }) => {
-  const prov = getProvince(province);
-  const codMode = getCodMode(total, province); // full | deposit | none
-  const percent = getDepositPercent(total, province);
-  const codAvailable = codMode !== "none";
-  const fee = prov?.codFee ? formatCurrency(prov.codFee) : "Free";
-  const balanceByKhqr = total > COD_CASHLESS_ABOVE;
+// Only the methods the server allows (GET /settings -> payment_methods) are shown.
+// KHQR / ABA have their screens ready (KhqrPayment, AbaPayment) and appear here once enabled.
+const METHOD_INFO = {
+  cod: { label: "Cash on Delivery", icon: Banknote },
+  khqr: { label: "KHQR", icon: QrCode, desc: "Scan with any Bakong / banking app" },
+  aba: { label: "ABA PayWay (Card)", icon: Wallet, desc: "Visa, Mastercard, UnionPay or ABA account" },
+};
 
-  const codDesc = !prov
-    ? "Choose a province in your address to check availability."
-    : !prov.codAllowed
-    ? `Cash on Delivery is not available in ${prov.name}.`
-    : codMode === "full"
-    ? `Pay when you receive. COD fee: ${fee}. We'll call to confirm.`
-    : codMode === "deposit"
-    ? `Pay a ${percent}% deposit (about ${formatCurrency(calcDeposit(total, percent))}) by KHQR now, the rest on delivery${
-        balanceByKhqr ? " by KHQR to our shop account" : ""
-      }. COD fee: ${fee}.`
-    : `Orders above ${formatCurrency(COD_LIMIT)} must be paid in full by KHQR or ABA.`;
+const PaymentMethod = ({ selected, onSelect, settings, province, itemsTotal }) => {
+  const prov = settings?.provinces.find((p) => p.name === province);
+  const codProblem = codUnavailableReason(settings, province, itemsTotal);
 
-  const prepaidPerk =
-    PREPAID_BENEFITS.freeShipping || PREPAID_BENEFITS.noCodFee
-      ? "Pay in full: free delivery, no COD fee"
-      : null;
-
-  const methods = [
-    { id: "khqr", label: "KHQR", desc: "Scan with any Bakong / banking app", icon: QrCode, disabled: false, badge: prepaidPerk },
-    { id: "aba", label: "ABA PayWay (Card)", desc: "Visa, Mastercard, UnionPay or ABA account", icon: Wallet, disabled: false, badge: prepaidPerk },
-    {
-      id: "cod",
-      label: codMode === "deposit" ? "Cash on Delivery (deposit)" : "Cash on Delivery",
-      desc: codDesc,
-      icon: Banknote,
-      disabled: !codAvailable,
-      badge: null,
-    },
-  ];
-
-  // Protection shown for the selected method
-  const protection =
-    selected === "cod"
-      ? [POLICY.inspectBeforeAccept, POLICY.refundIfShopCancels, codMode === "deposit" ? POLICY.depositNonRefundable : null]
-      : [POLICY.refundIfShopCancels, POLICY.inspectBeforeAccept];
+  const methods = (settings?.payment_methods ?? []).map((id) => {
+    const info = METHOD_INFO[id] ?? { label: id, icon: Wallet };
+    if (id !== "cod") return { id, ...info, disabled: false };
+    return {
+      id,
+      ...info,
+      disabled: !!codProblem,
+      desc:
+        codProblem ??
+        `Pay the courier when you receive your order. COD fee: ${prov.cod_fee ? formatCurrency(prov.cod_fee) : "Free"}. We call you to confirm first.`,
+    };
+  });
 
   return (
     <div className="space-y-3">
-      {methods.map(({ id, label, desc, icon: Icon, disabled, badge }) => (
-        <button
-          key={id}
-          type="button"
-          disabled={disabled}
-          onClick={() => onSelect(id)}
-          className={`w-full flex items-center gap-4 p-5 rounded-2xl border-2 transition-all text-left ${
-            disabled
-              ? "opacity-50 cursor-not-allowed border-gray-100"
-              : selected === id
-              ? "border-orange-600 bg-orange-50/50 shadow-sm"
-              : "border-gray-100 hover:border-gray-200"
-          }`}
-        >
-          <div
-            className={`p-3 rounded-xl shrink-0 ${
-              selected === id && !disabled ? "bg-orange-600 text-white" : "bg-gray-100 text-gray-400"
+      {methods.map(({ id, label, desc, icon, disabled }) => {
+        const Icon = icon;
+        return (
+          <button
+            key={id}
+            type="button"
+            disabled={disabled}
+            onClick={() => onSelect(id)}
+            aria-pressed={selected === id}
+            className={`w-full flex items-center gap-4 p-5 rounded-2xl border-2 transition-all text-left ${
+              disabled
+                ? "opacity-50 cursor-not-allowed border-gray-100"
+                : selected === id
+                ? "border-orange-600 bg-orange-50/50 shadow-sm"
+                : "border-gray-100 hover:border-gray-200"
             }`}
           >
-            <Icon size={22} />
-          </div>
-          <div className="min-w-0">
-            <p className="font-black text-sm text-gray-900">{label}</p>
-            <p className="text-xs text-gray-500 font-medium">{desc}</p>
-            {badge && (
-              <span className="inline-block mt-1.5 text-[10px] font-black uppercase tracking-widest text-green-700 bg-green-50 px-2 py-0.5 rounded-md">
-                {badge}
-              </span>
-            )}
-          </div>
-        </button>
-      ))}
+            <div className={`p-3 rounded-xl shrink-0 ${selected === id && !disabled ? "bg-orange-600 text-white" : "bg-gray-100 text-gray-400"}`}>
+              <Icon size={22} />
+            </div>
+            <div className="min-w-0">
+              <p className="font-black text-sm text-gray-900">{label}</p>
+              <p className="text-xs text-gray-500 font-medium">{desc}</p>
+            </div>
+          </button>
+        );
+      })}
 
-      {/* Protection for both buyer and seller */}
+      {/* What protects the customer */}
       <div className="p-4 bg-gray-50 border border-gray-100 rounded-2xl space-y-2">
         <p className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-gray-500">
           <ShieldCheck size={14} /> Your protection
         </p>
-        {protection.filter(Boolean).map((line) => (
+        {[
+          POLICY.inspectBeforeAccept,
+          selected === "cod" ? "You pay nothing until your order arrives." : POLICY.refundIfShopCancels,
+        ].map((line) => (
           <p key={line} className="flex items-start gap-2 text-xs text-gray-600 leading-relaxed">
             <BadgeCheck size={14} className="text-green-600 mt-0.5 shrink-0" /> {line}
           </p>
         ))}
-        {selected === "cod" && codAvailable && (
-          <p className="text-xs text-gray-500 leading-relaxed pt-1">
-            Our team will call you to confirm the order before shipping.
-            {codMode === "deposit" ? ` Orders over ${formatCurrency(COD_FULL_MAX)} need a deposit.` : ""}
-          </p>
-        )}
       </div>
     </div>
   );

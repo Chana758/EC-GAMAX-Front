@@ -50,25 +50,20 @@ const AddressSelector = ({
                   {addr.label || "Home"}
                 </span>
                 <p className="font-black text-sm text-gray-900">{addr.fullName}</p>
+                {addr.isDefault && (
+                  <span className="text-[9px] font-black uppercase tracking-widest text-orange-600">Default</span>
+                )}
               </div>
               <p className="text-xs text-gray-500 font-medium">{addr.phone}</p>
-             
               {addr.email && <p className="text-xs text-gray-400">{addr.email}</p>}
               <p className="text-xs text-gray-600 mt-0.5">
-                {addr.address}
-                {addr.province? `, ${addr.province}` : " "}
+                {addr.address}, {addr.province}
               </p>
-              {/* Old addresses saved before the province field existed */}
-              {!addr.province && (
-                <p className="text-[11px] font-bold text-red-500 mt-1">
-                  Province missing: delete and add this address again.
-                </p>
-              )}
             </div>
           </div>
 
           <div className="absolute top-4 right-4 flex items-center gap-1">
-            {onEdit && ( 
+            {onEdit && (
               <button
                 onClick={(e) => {
                   e.stopPropagation();
@@ -76,6 +71,7 @@ const AddressSelector = ({
                 }}
                 className="p-2 text-gray-400 hover:text-orange-600 hover:bg-orange-50 rounded-xl transition-all"
                 title="Edit address"
+                aria-label="Edit address"
               >
                 <Pencil size={16} />
               </button>
@@ -87,6 +83,7 @@ const AddressSelector = ({
               }}
               className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all"
               title="Remove address"
+              aria-label="Remove address"
             >
               <Trash2 size={16} />
             </button>
