@@ -32,6 +32,7 @@ import ProductListAdmin from '../pages/admin/ProductListAdmin';
 import OrderListAdmin from '../pages/admin/OrderListAdmin';
 import OrderDetailAdmin from '../pages/admin/OrderDetailAdmin';
 import AdminComingSoon from '../pages/admin/AdminComingSoon';
+import OrderPrint from '../pages/admin/OrderPrint';
 const AppRoutes = () => {
   return (
     <Routes>
@@ -58,6 +59,9 @@ const AppRoutes = () => {
       <Route path='/favorites' element={<ProtectedRoute><Favorites /></ProtectedRoute>} />
       <Route path='/settings' element={<ProtectedRoute><Settings /></ProtectedRoute>} />
 
+
+      {/* Invoices / packing slips: full page, no admin sidebar */}
+      <Route path='/admin/orders/print' element={<AdminRoute><OrderPrint /></AdminRoute>} />
 
       {/* Admin: only signed-in users with an admin role */}
       <Route path='/admin' element={<AdminRoute><AdminLayout /></AdminRoute>}>

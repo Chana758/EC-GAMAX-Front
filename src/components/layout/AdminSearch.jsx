@@ -6,7 +6,7 @@ import productAdminApi from '../../api/productAdminApi';
 import useDropdown from '../../hooks/usedropdown';
 import { useDebounced } from '../admin/AdminUI';
 import { toImageUrl } from '../admin/ProductFormModal';
-import { StatusBadge } from '../admin/OrderBits';
+import { StageBadge } from '../admin/OrderBits';
 import { formatCurrency } from '../../../utils/formatCurrency';
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent);
@@ -96,7 +96,7 @@ export default function AdminSearch() {
   const nProducts = results.products.length;
 
   return (
-    <div ref={ref} className="relative hidden md:block">
+    <div ref={ref} className="relative hidden w-full max-w-md md:block">
       <label className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50/80 px-4 py-2.5 transition-all focus-within:border-[#E55300] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#E55300]/20">
         {loading
           ? <Loader2 size={17} className="animate-spin text-[#E55300]" />
@@ -109,7 +109,7 @@ export default function AdminSearch() {
           onKeyDown={onKeyDown}
           placeholder="Search orders, products..."
           aria-label="Search orders and products"
-          className="w-56 bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400 lg:w-60"
+          className="min-w-0 flex-1 bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
         />
         <kbd className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-bold text-slate-400 shadow-2xs">
           {isMac ? '⌘K' : 'Ctrl K'}
@@ -117,7 +117,7 @@ export default function AdminSearch() {
       </label>
 
       {open && (
-        <div className="absolute right-0 mt-3 w-[26rem] overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/10">
+        <div className="absolute left-0 mt-3 w-full min-w-[26rem] overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/10">
           {!results.term ? (
             <p className="px-5 py-6 text-center text-sm text-slate-400">
               {text.trim().length < 2 ? 'Type an order number, phone, customer or product name.' : 'Searching...'}
@@ -129,12 +129,12 @@ export default function AdminSearch() {
                 <>
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-orange-100 text-[#E55300]"><ShoppingBag size={16} /></span>
                   <span className="min-w-0 flex-1">
-                    <span className="block font-mono text-[13px] font-bold text-slate-800">{o.number}</span>
+                    <span className="block text-[13px] font-bold text-slate-800">{o.number}</span>
                     <span className="block truncate text-xs text-slate-400">{[o.shipping?.name, o.shipping?.phone].filter(Boolean).join(' · ')}</span>
                   </span>
                   <span className="flex flex-col items-end gap-1">
                     <span className="text-xs font-bold text-slate-700">{formatCurrency(o.total)}</span>
-                    <StatusBadge status={o.status} />
+                    <StageBadge order={o} />
                   </span>
                 </>
               )))}

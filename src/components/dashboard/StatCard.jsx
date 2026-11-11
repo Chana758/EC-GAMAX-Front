@@ -13,6 +13,8 @@ const TONES = {
  * highlight:     big orange gradient card
  * lowerIsBetter: a falling number is good news (e.g. out-of-stock count)
  * spark:         array of numbers for the mini chart
+ * delta = null:  no trend (nothing to compare with): shows `note` instead
+ * compareLabel:  text after the trend, default "vs last month"
  */
 export default function StatCard({
   label,
@@ -23,8 +25,11 @@ export default function StatCard({
   highlight = false,
   lowerIsBetter = false,
   spark = [],
+  note = '',
+  compareLabel = 'vs last month',
 }) {
-  const up = delta >= 0;
+  const hasDelta = delta !== null && delta !== undefined;
+  const up = (delta ?? 0) >= 0;
   const good = lowerIsBetter ? !up : up;
   const t = TONES[tone] ?? TONES.orange;
   const gid = `spark-${label.replace(/\W/g, '')}`;
@@ -91,11 +96,13 @@ export default function StatCard({
       </div>
 
       <p className="relative mt-3.5 flex items-center gap-2 text-xs">
-        <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-bold ${pill}`}>
-          {up ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
-          {Math.abs(delta)}%
-        </span>
-        <span className={highlight ? 'text-white/75' : 'text-slate-400'}>vs last month</span>
+        {hasDelta && (
+          <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-bold ${pill}`}>
+            {up ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
+            {Math.abs(delta)}%
+          </span>
+        )}
+        <span className={`truncate ${highlight ? 'text-white/75' : 'text-slate-400'}`}>{hasDelta ? compareLabel : note}</span>
       </p>
     </div>
   );

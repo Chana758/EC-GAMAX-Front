@@ -5,7 +5,7 @@ import { formatCurrency } from "../../../utils/formatCurrency";
 import { FREE_SHIPPING_THRESHOLD } from "../../../utils/constants";
 import useShopSettings from "../../hooks/useShopSettings";
 
-// Promo codes come back with the coupons API (CouponInput.jsx is kept for that).
+// Promo codes come back with the coupons API.
 const CartSummary = () => {
   const navigate = useNavigate();
   const { subtotal } = useCart();

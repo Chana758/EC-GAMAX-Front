@@ -18,9 +18,8 @@ import useDropdown from '../../hooks/usedropdown';
 import useOrderSummary from '../../hooks/useOrderSummary';
 import usePermission from '../../hooks/usePermission';
 import Avatar from '../common/Avatar';
-import AdminBreadcrumb from './AdminBreadcrumb'; 
 import AdminSearch from './AdminSearch';
-import { ORDER_VIEWS, viewLink } from '../admin/OrderBits';
+import { ORDER_VIEWS, viewLink } from '../admin/orderHelpers';
 import { PERMISSION as P } from '../../../utils/adminConstants';
 
 // ====== DATA ======
@@ -109,8 +108,9 @@ export default function AdminHeader() {
   return (
     <header className="sticky top-0 z-20 flex h-20 items-center justify-between gap-4 border-b border-slate-200/80 bg-white/90 px-5 shadow-2xs backdrop-blur-md lg:px-8">
 
-      {/* LEFT: Sidebar toggle and breadcrumb */}
-      <div className="flex min-w-0 items-center gap-4">
+      {/* LEFT: Sidebar toggle and search.
+          The page title lives in each page (h1), not here, so it is never shown twice. */}
+      <div className="flex min-w-0 flex-1 items-center gap-4">
         <button
           type="button"
           onClick={toggle}
@@ -126,14 +126,12 @@ export default function AdminHeader() {
           <Menu size={18} strokeWidth={2} />
         </button>
 
-        <AdminBreadcrumb />
-      </div>
-
-      {/* RIGHT: Search, store, notifications, profile */}
-      <div className="flex items-center gap-3 lg:gap-4">
-
         {/* SEARCH (orders + products, ⌘K) */}
         <AdminSearch />
+      </div>
+
+      {/* RIGHT: store, notifications, profile */}
+      <div className="flex shrink-0 items-center gap-3 lg:gap-4">
 
         {/* STORE LINK */}
         <Link
