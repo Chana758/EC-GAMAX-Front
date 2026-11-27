@@ -39,7 +39,7 @@ export default function SalesChart({ data }) {
   }, [rows]);
 
   // Labels come from the API ("Mon", "27 Nov", "Nov"), so they can be shown as they are
-  const bestLabel = best ? best.label : '—';
+  const bestLabel = best && best.revenue > 0 ? best.label : '—';
 
   return (
     <section className="h-full rounded-2xl border border-slate-200/70 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">

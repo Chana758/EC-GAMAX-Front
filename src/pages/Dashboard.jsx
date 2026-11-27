@@ -134,7 +134,7 @@ export default function Dashboard() {
           accent="methods"
           subtitle="How customers pay this month"
           items={payments}
-          formatValue={(v) => `${v} orders`}
+          formatValue={(v) => `${v} ${v === 1 ? 'order' : 'orders'}`}
         />
       </div>
     </div>
