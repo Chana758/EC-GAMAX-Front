@@ -2,7 +2,7 @@ import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Heart, ShoppingCart, ArrowRight, Bell } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
-import { toggleFavorite } from "../../features/favorites/favoriteSlice";
+import { syncToggleFavorite } from "../../features/favorites/favoriteSlice";
 import useCart from "../../hooks/useCart";
 import { formatCurrency } from "../../../utils/formatCurrency";
 import { toCartItem } from "../../../utils/mapProduct";
@@ -33,7 +33,7 @@ const ProductCard = ({ product }) => {
   const handleFavorite = (e) => {
     e.preventDefault();
     if (!isAuthenticated) return navigate("/login");
-    dispatch(toggleFavorite(product));
+      dispatch(syncToggleFavorite(product));
   };
 
   // Guests can add to cart. Products with several variants open the product page instead.

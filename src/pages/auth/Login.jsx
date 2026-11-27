@@ -11,7 +11,7 @@ import Button from "../../components/common/Button";
 import IconButton from "../../components/common/IconButton";
 import Input from "../../components/common/Input";
 import PasswordInput from "../../components/common/PasswordInput";
-
+import { loadFavorites } from "../../features/favorites/favoriteSlice";
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -42,7 +42,7 @@ const Login = () => {
       const user = res.data.user;
 
       dispatch(loginSuccess({ user, token: res.data.token }));
-
+      dispatch(loadFavorites({ mergeLocal: true }));
       // Admin → dashboard, Customer → previous page or home
       if (isAdminUser(user)) {
         navigate(from.startsWith("/admin") ? from : "/admin", { replace: true });

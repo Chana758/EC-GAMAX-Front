@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Heart, ShoppingBag } from "lucide-react";
 import { useDispatch } from "react-redux";
-import { toggleFavorite } from "../../features/favorites/favoriteSlice";
+import { syncToggleFavorite } from "../../features/favorites/favoriteSlice";
 
 const FavoriteCard = ({ product, onAddToCart }) => {
   const dispatch = useDispatch();
@@ -10,7 +10,7 @@ const FavoriteCard = ({ product, onAddToCart }) => {
   return (
     <div className="group bg-white rounded-3xl p-4 relative border border-gray-100 shadow-sm hover:shadow-xl hover:shadow-orange-900/5 transition-all duration-300">
       <button
-        onClick={() => dispatch(toggleFavorite(product))}
+        onClick={() => dispatch(syncToggleFavorite(product))}
         className="absolute top-4 right-4 z-10 p-2 bg-white/80 backdrop-blur-md rounded-full text-red-500 shadow-sm hover:bg-red-50 transition-all active:scale-90"
         title="Remove from favorites"
       >

@@ -32,7 +32,7 @@ const ENDPOINTS = {
 
   // Favorites
   FAVORITES: '/favorites',
-  FAVORITE: (variantId) => `/favorites/${variantId}`,
+  FAVORITE: (productId) => `/favorites/${productId}`,
 
   // Coupons
   COUPON_VALIDATE: '/coupons/validate',

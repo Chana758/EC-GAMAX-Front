@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams, useNavigate } from "react-router-dom";
-import { toggleFavorite } from "../../features/favorites/favoriteSlice";
+import { syncToggleFavorite } from "../../features/favorites/favoriteSlice";
 import useCart from "../../hooks/useCart";
 import useProducts from "../../hooks/useProducts";
 import useAuth from "../../hooks/useAuth";
@@ -84,7 +84,7 @@ const ProductDetails = () => {
 
   const handleToggleFavorite = () => {
     if (!isAuthenticated) return navigate("/login", { state: { from: `/product/${slug}` } });
-    dispatch(toggleFavorite(product));
+      dispatch(syncToggleFavorite(product));
   };
 
   if (isLoading && !product) return <div className="text-center py-20 font-bold">Loading...</div>;
