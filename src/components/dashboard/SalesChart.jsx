@@ -38,7 +38,8 @@ export default function SalesChart({ data }) {
     return { total: sum, avg: rows.length ? sum / rows.length : 0, best: top };
   }, [rows]);
 
-  const bestLabel = best ? (range === 'month' ? `Day ${best.label}` : best.label) : '—';
+  // Labels come from the API ("Mon", "27 Nov", "Nov"), so they can be shown as they are
+  const bestLabel = best ? best.label : '—';
 
   return (
     <section className="h-full rounded-2xl border border-slate-200/70 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
@@ -47,7 +48,7 @@ export default function SalesChart({ data }) {
           <h2 className="text-xl font-black italic tracking-tight text-[#0B1020]">
             Sales <span className="text-[#E55300]">overview</span>
           </h2>
-          <p className="text-sm text-slate-400">Paid orders only</p>
+          <p className="text-sm text-slate-400">Money received, minus refunds</p>
         </div>
         <div className="flex gap-1 rounded-xl bg-slate-100 p-1">
           {RANGES.map((r) => (

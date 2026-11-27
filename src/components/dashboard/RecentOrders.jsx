@@ -14,6 +14,18 @@ const toneFor = (s = '') => AVATAR_TONES[[...s].reduce((a, c) => a + c.charCodeA
 const initials = (s = '') =>
   s.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
+// ISO date from the API -> "Today, 10:42" / "Yesterday, 09:15" / "25 Nov, 14:00"
+const when = (iso) => {
+  const d = new Date(iso);
+  const time = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  const startOf = (x) => new Date(x).setHours(0, 0, 0, 0);
+  const daysAgo = Math.round((startOf(Date.now()) - startOf(d)) / 86400000);
+
+  if (daysAgo === 0) return `Today, ${time}`;
+  if (daysAgo === 1) return `Yesterday, ${time}`;
+  return `${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}, ${time}`;
+};
+
 export default function RecentOrders({ orders = [] }) {
   return (
     <section className="h-full rounded-2xl border border-slate-200/70 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
@@ -43,12 +55,12 @@ export default function RecentOrders({ orders = [] }) {
             {orders.map((o) => {
               const st = ORDER_STATUS[o.status];
               return (
-                <tr key={o.id} className="border-b border-slate-50 transition-colors last:border-0 hover:bg-slate-50/70">
+                <tr key={o.number} className="border-b border-slate-50 transition-colors last:border-0 hover:bg-slate-50/70">
                   <td className="px-3 py-3">
-                    <Link to={`/admin/orders/${o.id}`} className="font-bold text-[#0B1020] hover:text-[#E55300]">
-                      #{o.order_no}
+                    <Link to={`/admin/orders/${o.number}`} className="font-bold text-[#0B1020] hover:text-[#E55300]">
+                      #{o.number}
                     </Link>
-                    <p className="text-xs text-slate-400">{o.created_at}</p>
+                    <p className="text-xs text-slate-400">{when(o.created_at)}</p>
                   </td>
                   <td className="px-3 py-3">
                     <div className="flex items-center gap-2.5">
@@ -70,6 +82,10 @@ export default function RecentOrders({ orders = [] }) {
             })}
           </tbody>
         </table>
+
+        {orders.length === 0 && (
+          <p className="py-8 text-center text-sm text-slate-400">No orders yet.</p>
+        )}
       </div>
     </section>
   );

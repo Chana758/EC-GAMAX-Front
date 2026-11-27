@@ -34,7 +34,7 @@ export default function LowStockProducts({ items = [] }) {
             >
               <span className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl bg-slate-50 p-1">
                 <img
-                  src={p.image}
+                  src={p.image || '/images/placeholder.png'}
                   alt=""
                   className="h-full w-full object-contain"
                   onError={(e) => { e.currentTarget.style.visibility = 'hidden'; }}
@@ -61,7 +61,7 @@ export default function LowStockProducts({ items = [] }) {
                   {out ? 'Out of stock' : `${p.stock} left`}
                 </span>
                 <Link
-                  to={`/admin/products/${p.id}`}
+                  to="/admin/products"
                   className="text-xs font-bold text-[#E55300] hover:underline"
                 >
                   Restock
@@ -71,6 +71,10 @@ export default function LowStockProducts({ items = [] }) {
           );
         })}
       </ul>
+
+      {items.length === 0 && (
+        <p className="py-8 text-center text-sm text-slate-400">Every product has enough stock.</p>
+      )}
     </section>
   );
 }
