@@ -1,25 +1,35 @@
 import React, { useState } from "react";
+import { useDispatch } from "react-redux";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { Lock, X, ArrowRight, CheckCircle2 } from "lucide-react";
 import { isValidPassword } from "../../../utils/validateForm";
+import getErrorMessage from "../../../utils/getErrorMessage";
+import authApi from "../../api/authApi";
+import { logout } from "../../features/auth/authSlice";
 import Button from "../../components/common/Button";
 import IconButton from "../../components/common/IconButton";
 import Input from "../../components/common/Input";
 
+// Opened from the email link: /reset-password?token=...&email=...
 const ResetPassword = () => {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const [searchParams] = useSearchParams();
+  const token = searchParams.get("token") ?? "";
+  const email = searchParams.get("email") ?? "";
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
+    // Same rule as the API (RegisterRequest / ResetPasswordRequest)
     if (!isValidPassword(password)) {
-      setError("Password must be at least 6 characters.");
+      setError("Password must be at least 8 characters, with letters and numbers.");
       return;
     }
     if (password !== confirmPassword) {
@@ -27,8 +37,19 @@ const ResetPassword = () => {
       return;
     }
 
-    setDone(true);
-    setTimeout(() => navigate("/login"), 2000);
+    try {
+      setLoading(true);
+      await authApi.resetPassword({ token, email, password, password_confirmation: confirmPassword });
+      // The API logged this account out everywhere: forget any token saved in this browser too
+      dispatch(logout());
+      setDone(true);
+      setTimeout(() => navigate("/login"), 2000);
+    } catch (err) {
+      // e.g. "This password reset token is invalid." (used or older than 60 minutes)
+      setError(getErrorMessage(err));
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -55,7 +76,17 @@ const ResetPassword = () => {
         </div>
 
         <div className="p-7">
-          {done ? (
+          {!token || !email ? (
+            <div className="text-center py-4">
+              <h2 className="font-black text-gray-900 mb-2">This link is incomplete</h2>
+              <p className="text-sm text-gray-500 mb-6">
+                Open the link from the email again, or ask for a new one.
+              </p>
+              <Link to="/forgot-password" className="text-orange-600 hover:text-orange-700 font-bold text-sm underline underline-offset-4">
+                Get a new link
+              </Link>
+            </div>
+          ) : done ? (
             <div className="text-center py-4">
               <div className="flex justify-center mb-4">
                 <CheckCircle2 size={40} className="text-green-500" />
@@ -65,6 +96,10 @@ const ResetPassword = () => {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
+              <p className="text-sm text-gray-500 mb-2">
+                New password for <span className="font-bold text-gray-700">{email}</span>
+              </p>
+
               <Input
                 icon={Lock}
                 variant="subtle"
@@ -87,9 +122,16 @@ const ResetPassword = () => {
 
               {error && <p className="text-[11px] font-bold text-red-500 -mt-1">{error}</p>}
 
-              <Button type="submit" variant="primary" fullWidth icon={ArrowRight} className="mt-2">
-                Reset Password
+              <Button type="submit" variant="primary" fullWidth icon={ArrowRight} className="mt-2" disabled={loading}>
+                {loading ? "Saving..." : "Reset Password"}
               </Button>
+
+              <p className="text-center text-xs font-bold text-gray-400">
+                Link expired?{" "}
+                <Link to="/forgot-password" className="text-orange-600 hover:text-orange-700 underline underline-offset-4">
+                  Get a new one
+                </Link>
+              </p>
             </form>
           )}
         </div>

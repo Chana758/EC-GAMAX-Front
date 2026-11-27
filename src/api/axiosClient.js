@@ -10,9 +10,9 @@ const api = axios.create({
   timeout: 15000,
 });
 
-// Login and register use the backend's guest.only middleware:
+// Login, register and password reset use the backend's guest.only middleware:
 // a request that carries a valid token gets 403 "You are already logged in".
-const PUBLIC_PATHS = ["/auth/login", "/auth/register"];
+const PUBLIC_PATHS = ["/auth/login", "/auth/register", "/auth/forgot-password", "/auth/reset-password"];
 
 // Runs before every request
 api.interceptors.request.use(

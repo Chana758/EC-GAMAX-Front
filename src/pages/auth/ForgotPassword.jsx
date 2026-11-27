@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Mail, X, ArrowRight, CheckCircle2 } from "lucide-react";
 import { isValidEmail } from "../../../utils/validateForm";
+import getErrorMessage from "../../../utils/getErrorMessage";
+import authApi from "../../api/authApi";
 import Button from "../../components/common/Button";
 import IconButton from "../../components/common/IconButton";
 import Input from "../../components/common/Input";
@@ -10,9 +12,10 @@ const ForgotPassword = () => {
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
 
@@ -21,7 +24,15 @@ const ForgotPassword = () => {
       return;
     }
 
-    setSent(true);
+    try {
+      setLoading(true);
+      await authApi.forgotPassword(email.trim());
+      setSent(true);
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -54,8 +65,10 @@ const ForgotPassword = () => {
                 <CheckCircle2 size={40} className="text-green-500" />
               </div>
               <h2 className="font-black text-gray-900 mb-2">Check your email</h2>
+              {/* Same text whether or not the email has an account (the API does not say) */}
               <p className="text-sm text-gray-500 mb-6">
-                We've sent a password reset link to <span className="font-bold text-gray-700">{email}</span>.
+                If an account exists for <span className="font-bold text-gray-700">{email}</span>, we've sent
+                a link to reset your password. The link works for 60 minutes.
               </p>
               <Link to="/login" className="text-orange-600 hover:text-orange-700 font-bold text-sm underline underline-offset-4">
                 Back to Login
@@ -79,8 +92,8 @@ const ForgotPassword = () => {
 
               {error && <p className="text-[11px] font-bold text-red-500 -mt-1">{error}</p>}
 
-              <Button type="submit" variant="primary" fullWidth icon={ArrowRight} className="mt-2">
-                Send Reset Link
+              <Button type="submit" variant="primary" fullWidth icon={ArrowRight} className="mt-2" disabled={loading}>
+                {loading ? "Sending..." : "Send Reset Link"}
               </Button>
 
               <div className="mt-6 text-center">
