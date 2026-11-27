@@ -6,7 +6,8 @@ import ENDPOINTS from "./endpoint";
 const orderApi = {
   // Delivery fees per province, payment methods (public)
   settings: async () => (await api.get(ENDPOINTS.SETTINGS)).data.data,
- 
+
+  addresses: async () => (await api.get(ENDPOINTS.ADDRESSES)).data.data,
   createAddress: async (body) => (await api.post(ENDPOINTS.ADDRESSES, body)).data.data,
   updateAddress: async (id, body) => (await api.put(ENDPOINTS.ADDRESS(id), body)).data.data,
   deleteAddress: async (id) => (await api.delete(ENDPOINTS.ADDRESS(id))).data,
