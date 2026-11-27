@@ -24,3 +24,8 @@ dist-ssr
 *.sw?
 dist
 _old-reference/
+
+# Environment files (keep the example)
+.env
+.env.*
+!.env.example
