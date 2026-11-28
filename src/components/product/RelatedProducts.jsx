@@ -17,7 +17,7 @@ const RelatedProducts = ({ category, currentProductId }) => {
       <h2 className="text-lg md:text-2xl font-black italic uppercase tracking-tighter text-gray-900 mb-8">
         You May Also <span className="text-orange-600">Like</span>
       </h2>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
         {related.map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}

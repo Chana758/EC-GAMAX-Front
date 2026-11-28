@@ -1,4 +1,4 @@
-import { Heart, ShoppingCart, User, Menu, X, Search, LogOut, Settings } from "lucide-react";
+import { Heart, ShoppingCart, User, Menu, X, Search, LogOut, Settings, Package } from "lucide-react";
 import React, { useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, NavLink, useNavigate } from "react-router-dom";
@@ -10,6 +10,33 @@ import MobileMenu from "./MobileMenu";
 import useCart from "../../hooks/useCart";
 import authApi from '../../api/authApi';
 import { logout } from '../../features/auth/authSlice';
+
+// Phone header buttons: 40px round tap targets with a small count bubble
+const MOBILE_ICON = "relative grid h-10 w-10 place-items-center rounded-full text-gray-800 transition-colors active:bg-gray-100";
+const COUNT_BADGE = "absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[9px] font-black text-white ring-2 ring-white";
+
+// Account dropdown (desktop; on phones the same links are in the menu)
+function AccountMenu({ user, className = "", onNavigate, onLogout }) {
+  const item = "w-full flex items-center gap-3 px-4 py-2.5 text-sm font-bold text-gray-600 hover:bg-orange-50 hover:text-orange-600 transition-all";
+  return (
+    <div className={`absolute right-0 w-52 bg-white rounded-2xl shadow-2xl border border-gray-100 py-2 z-50 ${className}`}>
+      <div className="px-4 py-3 border-b border-gray-50 mb-1">
+        <p className="text-[10px] font-black text-orange-600 uppercase tracking-widest">Account</p>
+        <p className="text-xs font-bold truncate text-gray-800">{user?.name}</p>
+      </div>
+      <button onClick={() => onNavigate("/orders")} className={item}>
+        <Package size={16} /> My orders
+      </button>
+      <button onClick={() => onNavigate("/settings")} className={item}>
+        <Settings size={16} /> Settings
+      </button>
+      <button onClick={onLogout} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-black text-red-500 hover:bg-red-50 border-t border-gray-50 mt-1 transition-all">
+        <LogOut size={16} /> Logout
+      </button>
+    </div>
+  );
+}
+
 const Navbar = () => {
   const [userMenu, setUserMenu] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -118,67 +145,40 @@ const Navbar = () => {
       </div>
 
       {/* 2. MAIN NAVIGATION */}
-      <nav className="max-w-7xl mx-auto px-4 md:px-20 py-4 flex justify-between items-center">
+      <nav className="max-w-7xl mx-auto px-4 md:px-20 py-0 md:py-4 flex justify-between items-center">
 
-        {/* --- MOBILE LAYOUT --- */}
-        <div className="flex flex-col w-full md:hidden gap-4" ref={mobileNavRef}>
-          <div className="flex justify-between items-center w-full">
-            <button className="p-1 text-gray-800" onClick={() => setMobileOpen(true)} title="Open menu">
-              <Menu size={26} strokeWidth={2.5} />
-            </button>
-            <div className="relative">
-              {!isAuthenticated ? (
-                <button onClick={() => navigate("/login")} className="w-9 h-9 bg-black text-white rounded-full flex items-center justify-center shadow-lg" title="Login">
-                  <User size={18} strokeWidth={2.5} />
-                </button>
-              ) : (
-                <button onClick={() => setUserMenu(!userMenu)} className="w-9 h-9 bg-orange-600 text-white rounded-full flex items-center justify-center font-black text-sm shadow-lg shadow-orange-600/20" title="Account menu">
-                  {user?.name?.charAt(0).toUpperCase()}
-                </button>
-              )}
-            </div>
-          </div>
-
-          <div className="flex justify-between items-center w-full">
-            <Link to="/" className="font-black italic tracking-tighter flex items-center">
-              <span className=" text-orange-600 text-4xl">G</span>
-              <span className="text-2xl text-orange-600">A</span>
-              <span className="text-2xl text-orange-600">M</span>
-              <span className="text-gray-900 text-2xl">MAX</span>
-            </Link>
-
+        {/* --- MOBILE: one row (menu + logo | search, cart) --- */}
+        <div className="w-full md:hidden" ref={mobileNavRef}>
+          <div className="flex h-14 items-center justify-between">
             <div className="flex items-center gap-1">
+              <button className={`${MOBILE_ICON} -ml-2`} onClick={() => setMobileOpen(true)} aria-label="Open menu">
+                <Menu size={22} strokeWidth={2.25} />
+              </button>
+              <Link to="/" className="text-[22px] font-black italic leading-none tracking-tighter text-gray-900">
+                GAM<span className="text-orange-600">MAX</span>
+              </Link>
+            </div>
+
+            {/* Favorites and the account live in the menu (☰) to keep this row calm */}
+            <div className="flex items-center">
               <button
-                className={`p-2 transition-colors ${showMobileSearch ? "text-orange-600" : "text-gray-800"}`}
+                className={`${MOBILE_ICON} ${showMobileSearch ? "bg-orange-50 text-orange-600" : ""}`}
                 onClick={() => setShowMobileSearch(!showMobileSearch)}
-                title="Search products"
+                aria-label="Search products"
               >
-                <Search size={24} strokeWidth={2.5} />
+                <Search size={21} strokeWidth={2.25} />
               </button>
 
-              <button onClick={() => requireAuth("/favorites")} className="relative p-2 text-gray-800" title="View favorites">
-                <Heart size={24} strokeWidth={2.5} className={isAuthenticated && favoriteCount > 0 ? "fill-red-500 text-red-500" : ""} />
-                {isAuthenticated && favoriteCount > 0 && (
-                  <span className="absolute top-1 right-1 bg-red-500 text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-black ring-1 ring-white">
-                    {favoriteCount}
-                  </span>
-                )}
-              </button>
-
-              <button onClick={() => navigate("/cart")} className="relative p-2 text-gray-800" title="View cart">
-                <ShoppingCart size={24} strokeWidth={2.5} />
-                {cartCount > 0 && (
-                  <span className="absolute top-1 right-1 bg-orange-600 text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-black ring-1 ring-white">
-                    {cartCount}
-                  </span>
-                )}
+              <button onClick={() => navigate("/cart")} className={`${MOBILE_ICON} -mr-2`} aria-label="View cart">
+                <ShoppingCart size={21} strokeWidth={2.25} />
+                {cartCount > 0 && <span className={`${COUNT_BADGE} bg-orange-600`}>{cartCount}</span>}
               </button>
             </div>
           </div>
 
-          {/* Mobile search dropdown */}
+          {/* Search box (opens under the row) */}
           {showMobileSearch && (
-            <div className="animate-in slide-in-from-top-2 duration-200 relative" ref={mobileSearchBoxRef}>
+            <div className="relative pb-3 animate-in slide-in-from-top-2 duration-200" ref={mobileSearchBoxRef}>
               <div className="relative">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
                 <input
@@ -186,7 +186,7 @@ const Navbar = () => {
                   autoFocus
                   type="text"
                   placeholder="Search premium gear..."
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl pl-11 pr-10 py-2.5 outline-none focus:ring-2 focus:ring-orange-600/20 text-sm font-medium"
+                  className="w-full rounded-full border border-gray-200 bg-gray-50 py-2.5 pl-11 pr-10 text-sm font-medium outline-none focus:border-orange-300 focus:bg-white focus:ring-2 focus:ring-orange-600/15"
                   value={searchTerm}
                   onFocus={() => setMobileSearchFocused(true)}
                   onChange={(e) => handleSearchChange(e.target.value)}
@@ -279,16 +279,12 @@ const Navbar = () => {
                 </button>
               )}
               {userMenu && (
-                <div className="absolute right-0 mt-4 w-52 bg-white rounded-2xl shadow-2xl border border-gray-100 py-2 z-50">
-                  <div className="px-4 py-3 border-b border-gray-50 mb-1">
-                    <p className="text-[10px] font-black text-orange-600 uppercase tracking-widest">Account</p>
-                    <p className="text-xs font-bold truncate text-gray-800">{user?.name}</p>
-                  </div>
-                  <button onClick={() => { navigate("/settings"); setUserMenu(false); }} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-bold text-gray-600 hover:bg-orange-50 hover:text-orange-600 transition-all">
-                    <Settings size={16}/> Settings
-                  </button>
-                  <button onClick={handleLogout} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-black text-red-500 hover:bg-red-50 border-t border-gray-50 mt-1 transition-all"><LogOut size={16}/> Logout</button>
-                </div>
+                <AccountMenu
+                  user={user}
+                  className="mt-4"
+                  onNavigate={(path) => { navigate(path); setUserMenu(false); }}
+                  onLogout={handleLogout}
+                />
               )}
             </div>
           </div>
@@ -299,6 +295,7 @@ const Navbar = () => {
         open={mobileOpen}
         onClose={() => setMobileOpen(false)}
         isAuthenticated={isAuthenticated}
+        user={user}
         favoriteCount={favoriteCount}
         cartCount={cartCount}
         onRequireAuth={requireAuth}
