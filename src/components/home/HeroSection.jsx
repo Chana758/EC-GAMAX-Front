@@ -9,9 +9,12 @@ import { resolveImage } from "../../../utils/mapProduct";
 const SLIDE_MS = 6000; // time on each slide
 
 // Same size while loading and when shown, so the page below does not jump.
-// Phones use the 900 x 1200 picture (3:4), larger screens the 1920 x 800 one (12:5).
+// Phones and tablets: the 900 x 1200 picture (3:4), text at the bottom.
+// Laptops and up (lg): the 1920 x 800 one at 90% of the screen height (560-900px, never taller
+// than 64% of the width), text on the left. The picture is cut on its empty left side when
+// needed (object-right), so the products always stay in view.
 const FRAME =
-  "relative w-full overflow-hidden bg-[#05070F] aspect-[3/4] max-h-[85vh] md:aspect-[12/5] md:max-h-[80vh] md:min-h-[420px]";
+  "relative w-full overflow-hidden bg-[#05070F] aspect-[3/4] max-h-[85vh] md:max-h-[72vh] lg:aspect-auto lg:h-[clamp(560px,90vh,900px)] lg:max-h-[64vw]";
 
 // prefers-reduced-motion: no autoplay, no fades
 const motionQuery =
@@ -78,14 +81,14 @@ const HeroSection = ({ slides = [], loading = false }) => {
         >
           <picture>
             {slide.mobile_image && (
-              <source media="(max-width: 767px)" srcSet={resolveImage(slide.mobile_image)} />
+              <source media="(max-width: 1023px)" srcSet={resolveImage(slide.mobile_image)} />
             )}
             <img
               src={resolveImage(slide.image)}
               alt=""
               loading={i === 0 ? "eager" : "lazy"}
               fetchPriority={i === 0 ? "high" : "auto"}
-              className={`h-full w-full object-cover object-[70%_center] md:object-right transition-transform duration-[7000ms] ease-out motion-reduce:transition-none ${
+              className={`h-full w-full object-cover object-[70%_center] lg:object-right transition-transform duration-[7000ms] ease-out motion-reduce:transition-none ${
                 i === active ? "scale-[1.04]" : "scale-100"
               }`}
             />
@@ -93,11 +96,11 @@ const HeroSection = ({ slides = [], loading = false }) => {
         </div>
       ))}
 
-      {/* Keeps the text readable on any picture: dark at the bottom on phones, on the left on desktop */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05070F] from-10% via-[#05070F]/70 via-40% to-transparent to-70% md:bg-gradient-to-r md:from-[#05070F]/95 md:from-0% md:via-[#05070F]/55 md:via-40% md:to-transparent md:to-70%" />
+      {/* Keeps the text readable on any picture: dark at the bottom on phones/tablets, on the left on laptops */}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05070F] from-10% via-[#05070F]/70 via-40% to-transparent to-70% lg:bg-gradient-to-r lg:from-[#05070F]/60 lg:from-0% lg:via-[#05070F]/20 lg:via-35% lg:to-transparent lg:to-55%" />
 
       {/* Text of the current slide (pb: the feature cards below overlap the hero by 24px / 64px) */}
-      <div className="relative z-10 mx-auto flex h-full max-w-7xl items-end px-5 pb-20 md:items-center md:px-16 md:pb-16">
+      <div className="relative z-10 mx-auto flex h-full max-w-7xl items-end px-5 pb-20 md:px-16 md:pb-36 lg:items-center lg:pb-16">
         <div
           key={active}
           aria-live={autoplay && !paused ? "off" : "polite"}
