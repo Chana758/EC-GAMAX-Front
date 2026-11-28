@@ -11,6 +11,23 @@ body {
 }
 
 /* ==========================================================
+   Page size on laptops
+   ----------------------------------------------------------
+   The design looks right on 1920px-wide screens. On laptops
+   1440-1919px wide (MacBook Air/Pro 14" and 16", 1536px Windows)
+   it looked about 10% too big, so the base size is 90% there:
+   the same as browser zoom 90%, but at zoom 100%.
+   Every Tailwind size in rem follows (text, spacing, max-w-7xl...);
+   sizes written in px (text-[10px], icons) stay as they are.
+   Phones, tablets, small laptops and 1920px+ screens are not changed.
+   ========================================================== */
+@media (min-width: 1440px) and (max-width: 1919.98px) {
+  html {
+    font-size: 90%;
+  }
+}
+
+/* ==========================================================
    Admin dropdown (notifications / profile) open animation
    ========================================================== */
 @keyframes dropdown-in {
