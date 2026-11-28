@@ -1,6 +1,6 @@
 import React from "react";
 import { NavLink, useNavigate } from "react-router-dom"; 
-import { Home, Flame, Cpu, Info, HelpCircle, Mail, Heart, ShoppingCart, LogOut, X, Package, Settings } from "lucide-react";
+import { Home, Flame, Cpu, Info, HelpCircle, Mail, Heart, ShoppingCart, LogOut, X, Package, Settings, Bell } from "lucide-react";
 
 const MobileMenu = ({
   open,
@@ -9,6 +9,7 @@ const MobileMenu = ({
   user,
   favoriteCount,
   cartCount,
+  unreadCount = 0,
   onRequireAuth,
   onLogout,
   onLoginClick,
@@ -96,6 +97,12 @@ const MobileMenu = ({
           {isAuthenticated && (
             <>
               <MenuItem icon={<Package size={20} />} label="My Orders" onClick={() => { navigate("/orders"); onClose(); }} />
+              <MenuItem
+                icon={<Bell size={20} />}
+                label="Notifications"
+                count={unreadCount}
+                onClick={() => { navigate("/settings?tab=notifications"); onClose(); }}
+              />
               <MenuItem icon={<Settings size={20} />} label="Settings" onClick={() => { navigate("/settings"); onClose(); }} />
             </>
           )}
@@ -117,10 +124,13 @@ const MobileMenu = ({
   );
 };
 
-const MenuItem = ({ icon, label, onClick }) => (
+const MenuItem = ({ icon, label, onClick, count = 0 }) => (
   <button onClick={onClick} className="flex w-full items-center gap-4 px-3 py-2.5 rounded-2xl text-gray-500 font-bold hover:bg-gray-50">
     <span className="p-1.5">{icon}</span>
     <span className="text-[13px] uppercase tracking-widest">{label}</span>
+    {count > 0 && (
+      <span className="ml-auto bg-orange-600 text-white text-[10px] px-2 py-0.5 rounded-full font-black">{count > 9 ? "9+" : count}</span>
+    )}
   </button>
 );
 

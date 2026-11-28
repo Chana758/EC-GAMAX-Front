@@ -1,5 +1,6 @@
 import React from "react";
 import Breadcrumb from "../../components/common/Breadcrumb";
+import useShopSettings from "../../hooks/useShopSettings";
 
 const SECTIONS = [
   {
@@ -24,7 +25,7 @@ const SECTIONS = [
   },
   {
     title: "6. Your Rights",
-    body: "You may request access to, correction of, or deletion of your personal data by contacting us at info@gammax.com. Deleting your account will remove your saved addresses, order preferences, and profile information from our systems.",
+    body: "You may request access to, correction of, or deletion of your personal data by contacting us at {email}. Deleting your account will remove your saved addresses, order preferences, and profile information from our systems.",
   },
   {
     title: "7. Changes to This Policy",
@@ -32,7 +33,10 @@ const SECTIONS = [
   },
 ];
 
-const Privacy = () => (
+const Privacy = () => {
+  const email = useShopSettings().settings?.contact?.email ?? "our support email";
+
+  return (
   <div className="max-w-4xl mx-auto px-6 md:px-16 py-12">
     <Breadcrumb items={[{ label: "Home", to: "/" }, { label: "Privacy Policy" }]} />
 
@@ -52,11 +56,12 @@ const Privacy = () => (
       {SECTIONS.map((section) => (
         <div key={section.title} className="border-b border-gray-100 pb-8 last:border-0">
           <h2 className="font-black text-lg text-gray-900 mb-3">{section.title}</h2>
-          <p className="text-sm text-gray-600 leading-relaxed">{section.body}</p>
+          <p className="text-sm text-gray-600 leading-relaxed">{section.body.replace("{email}", email)}</p>
         </div>
       ))}
     </div>
   </div>
-);
+  );
+};
 
 export default Privacy;

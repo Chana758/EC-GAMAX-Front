@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { User, Lock, ShoppingBag, Bell, Camera, MapPin } from "lucide-react";
 import pic from "../../assets/Images/pic1.jpg";
 import { storage } from "../../../utils/storage";
@@ -18,8 +18,19 @@ const DEFAULT_PROFILE = {
   location: "Phnom Penh, Cambodia",
 };
 
+// ?tab=notifications opens that tab (links from the bell and emails)
+const TAB_PARAMS = { notifications: "Notifications", addresses: "Saved Addresses", security: "Security & Password" };
+
 const Settings = () => {
-  const [activeTab, setActiveTab] = useState("General Profile");
+  const [searchParams] = useSearchParams();
+  const tabParam = searchParams.get("tab");
+  const [activeTab, setActiveTab] = useState(() => TAB_PARAMS[tabParam] ?? "General Profile");
+  // Already on this page and the bell links here again: follow the new ?tab=
+  const [seenTabParam, setSeenTabParam] = useState(tabParam);
+  if (tabParam !== seenTabParam) {
+    setSeenTabParam(tabParam);
+    if (TAB_PARAMS[tabParam]) setActiveTab(TAB_PARAMS[tabParam]);
+  }
   const navigate = useNavigate();
   const { toast, showToast, hideToast } = useToast();
 

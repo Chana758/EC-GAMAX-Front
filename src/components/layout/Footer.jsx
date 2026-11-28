@@ -2,9 +2,10 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import {
-  Facebook, Twitter, Youtube, Send, MapPin,
-  Phone, Mail, ChevronRight
+  Facebook, Send, MapPin,
+  Phone, Mail, ChevronRight, MessageSquare
 } from "lucide-react";
+import useShopSettings from "../../hooks/useShopSettings";
 
 import { setCategory } from "../../features/products/ProductSlice";
 import { isValidEmail } from "../../../utils/validateForm";
@@ -12,6 +13,7 @@ import useToast from "../../hooks/useToast";
 import Toast from "../common/Toast";
 
 const Footer = () => {
+  const contact = useShopSettings().settings?.contact ?? {};
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
@@ -82,11 +84,16 @@ const Footer = () => {
               High-performance gaming gear and computer peripherals. Bold design for serious gamers in Cambodia.
             </p>
             <div className="flex gap-4">
-              {[Facebook, Twitter, Youtube].map((Icon, i) => (
-                <a key={i} href="#" className="p-3 bg-gray-900 rounded-xl hover:bg-orange-600 hover:text-white transition-all">
-                  <Icon size={20} />
-                </a>
-              ))}
+              {[
+                [Facebook, contact.facebook, "Facebook"],
+                [MessageSquare, contact.telegram, "Telegram"],
+              ]
+                .filter(([, href]) => href)
+                .map(([Icon, href, label]) => (
+                  <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="p-3 bg-gray-900 rounded-xl hover:bg-orange-600 hover:text-white transition-all">
+                    <Icon size={20} />
+                  </a>
+                ))}
             </div>
           </div>
 
@@ -129,18 +136,27 @@ const Footer = () => {
           <div>
             <h2 className="text-xs font-black uppercase tracking-[0.2em] text-orange-600 mb-8 underline decoration-2 underline-offset-8">Contact</h2>
             <div className="space-y-6">
-              <div className="flex items-start gap-4">
-                <MapPin size={20} className="text-orange-600" />
-                <p className="text-sm text-gray-400 font-medium">BKK1, Phnom Penh, Cambodia</p>
-              </div>
-              <div className="flex items-center gap-4">
-                <Phone size={20} className="text-orange-600" />
-                <p className="text-sm text-gray-400 font-bold">+855 12 345 678</p>
-              </div>
-              <div className="flex items-center gap-4">
-                <Mail size={20} className="text-orange-600" />
-                <p className="text-sm text-gray-400 font-bold">info@gammax.com</p>
-              </div>
+              {contact.address && (
+                <div className="flex items-start gap-4">
+                  <MapPin size={20} className="text-orange-600 shrink-0" />
+                  <p className="text-sm text-gray-400 font-medium">{contact.address}</p>
+                </div>
+              )}
+              {contact.phone && (
+                <div className="flex items-center gap-4">
+                  <Phone size={20} className="text-orange-600 shrink-0" />
+                  <a href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`} className="text-sm text-gray-400 font-bold hover:text-orange-500">{contact.phone}</a>
+                </div>
+              )}
+              {contact.email && (
+                <div className="flex items-center gap-4">
+                  <Mail size={20} className="text-orange-600 shrink-0" />
+                  <a href={`mailto:${contact.email}`} className="text-sm text-gray-400 font-bold hover:text-orange-500 break-all">{contact.email}</a>
+                </div>
+              )}
+              <Link to="/contact" className="inline-block text-xs font-black uppercase tracking-widest text-orange-500 hover:text-orange-400">
+                Send us a message →
+              </Link>
             </div>
           </div>
         </div>

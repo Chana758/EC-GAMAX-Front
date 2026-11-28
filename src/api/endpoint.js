@@ -67,9 +67,16 @@ const ENDPOINTS = {
   // Site settings
   SETTINGS: '/settings',
 
-  // Notifications
+  // Notifications (the bell) and the Telegram bot
   NOTIFICATIONS: '/notifications',
+  NOTIFICATIONS_UNREAD: '/notifications/unread-count',
+  NOTIFICATIONS_READ_ALL: '/notifications/read-all',
   NOTIFICATION_READ: (id) => `/notifications/${id}/read`,
+  TELEGRAM: '/telegram',
+  TELEGRAM_LINK: '/telegram/link',
+
+  // Contact page form
+  CONTACT: '/contact',
 };
 
 export default ENDPOINTS;

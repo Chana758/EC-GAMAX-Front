@@ -1,4 +1,6 @@
 import { Heart, ShoppingCart, User, Menu, X, Search, LogOut, Settings, Package } from "lucide-react";
+import NotificationBell from "./NotificationBell";
+import useUnreadNotifications from "../../hooks/useUnreadNotifications";
 import React, { useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, NavLink, useNavigate } from "react-router-dom";
@@ -60,6 +62,7 @@ const Navbar = () => {
   const { isAuthenticated, user } = useSelector((state) => state.auth);
 
   const favoriteCount = favoriteItems.length;
+  const unreadCount = useUnreadNotifications();
 
   // Favorites stay account-gated
   const requireAuth = (path) => {
@@ -151,8 +154,13 @@ const Navbar = () => {
         <div className="w-full md:hidden" ref={mobileNavRef}>
           <div className="flex h-14 items-center justify-between">
             <div className="flex items-center gap-1">
-              <button className={`${MOBILE_ICON} -ml-2`} onClick={() => setMobileOpen(true)} aria-label="Open menu">
+              <button
+                className={`${MOBILE_ICON} -ml-2`}
+                onClick={() => setMobileOpen(true)}
+                aria-label={unreadCount > 0 ? `Open menu, ${unreadCount} new notifications` : "Open menu"}
+              >
                 <Menu size={22} strokeWidth={2.25} />
+                {unreadCount > 0 && <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-orange-600 ring-2 ring-white" />}
               </button>
               <Link to="/" className="text-[22px] font-black italic leading-none tracking-tighter text-gray-900">
                 GAM<span className="text-orange-600">MAX</span>
@@ -261,6 +269,8 @@ const Navbar = () => {
               )}
             </button>
 
+            {isAuthenticated && <NotificationBell />}
+
             <button onClick={openCartDrawer} className="relative p-2 text-gray-800 hover:text-orange-600 transition-colors" title="View cart">
               <ShoppingCart size={24} strokeWidth={2.5} />
               {cartCount > 0 && (
@@ -298,6 +308,7 @@ const Navbar = () => {
         user={user}
         favoriteCount={favoriteCount}
         cartCount={cartCount}
+        unreadCount={unreadCount}
         onRequireAuth={requireAuth}
         onLogout={handleLogout}
         onLoginClick={() => { navigate("/login"); setMobileOpen(false); }}

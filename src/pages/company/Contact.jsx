@@ -1,20 +1,27 @@
 import React, { useState } from 'react';
-import { Mail, Phone, MapPin, Send, Facebook, Globe, MessageSquare, CheckCircle2, Clock } from 'lucide-react';
+import { Mail, Phone, MapPin, Send, Facebook, MessageSquare, CheckCircle2, Clock } from 'lucide-react';
 import { isValidEmail, isRequired } from "../../../utils/validateForm";
+import notificationApi from "../../api/notificationApi";
+import useShopSettings from "../../hooks/useShopSettings";
+import getErrorMessage from "../../../utils/getErrorMessage";
 import SocialLink from "../../components/common/SocialLink";
 import Textarea from "../../components/common/Textarea";
 import Button from "../../components/common/Button";
 
 const Contact = () => {
-  const [form, setForm] = useState({ name: '', email: '', message: '' });
+  const { settings } = useShopSettings();
+  const contact = settings?.contact ?? {};
+  // "website" is a trap for robots: people never see it, so it stays empty
+  const [form, setForm] = useState({ name: '', email: '', message: '', website: '' });
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
@@ -26,13 +33,25 @@ const Contact = () => {
       setError('Please enter a valid email address.');
       return;
     }
-    if (!isRequired(form.message)) {
-      setError('Please tell us how we can help.');
+    if (form.message.trim().length < 10) {
+      setError('Please tell us a little more (at least 10 characters).');
       return;
     }
 
-    // TODO Backend: call contactApi.send(form)
-    setSent(true);
+    setSending(true);
+    try {
+      await notificationApi.contact({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        message: form.message.trim(),
+        website: form.website,
+      });
+      setSent(true);
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -57,30 +76,35 @@ const Contact = () => {
                 Contact Information
               </h2>
               <div className="space-y-6">
+                {contact.address && (
                 <div className="flex items-start gap-5">
                   <div className="bg-orange-100 p-3 rounded-2xl text-orange-600"><MapPin size={24} /></div>
                   <div>
-                    <h4 className="font-bold text-gray-900 uppercase text-xs tracking-widest mb-1">Our Office</h4>
-                    <p className="text-gray-500 text-sm leading-relaxed">Street 123, Sangkat BKK 1, Phnom Penh, Cambodia</p>
+                    <h4 className="font-bold text-gray-900 uppercase text-xs tracking-widest mb-1">Our Shop</h4>
+                    <p className="text-gray-500 text-sm leading-relaxed">{contact.address}</p>
                   </div>
                 </div>
+                )}
 
+                {contact.phone && (
                 <div className="flex items-start gap-5">
                   <div className="bg-orange-100 p-3 rounded-2xl text-orange-600"><Phone size={24} /></div>
                   <div>
                     <h4 className="font-bold text-gray-900 uppercase text-xs tracking-widest mb-1">Direct Call</h4>
-                    <p className="text-gray-500 text-sm font-bold">+855 12 345 678</p>
-                    <p className="text-gray-500 text-sm font-bold">+855 98 765 432</p>
+                    <a href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`} className="text-gray-500 text-sm font-bold hover:text-orange-600">{contact.phone}</a>
                   </div>
                 </div>
+                )}
 
+                {contact.email && (
                 <div className="flex items-start gap-5">
                   <div className="bg-orange-100 p-3 rounded-2xl text-orange-600"><Mail size={24} /></div>
                   <div>
                     <h4 className="font-bold text-gray-900 uppercase text-xs tracking-widest mb-1">Email Us</h4>
-                    <p className="text-gray-500 text-sm font-bold">support@gammax.com</p>
+                    <a href={`mailto:${contact.email}`} className="text-gray-500 text-sm font-bold hover:text-orange-600 break-all">{contact.email}</a>
                   </div>
                 </div>
+                )}
 
                 {/* NEW: business hours — a standard trust signal missing
                     from the original page */}
@@ -88,20 +112,21 @@ const Contact = () => {
                   <div className="bg-orange-100 p-3 rounded-2xl text-orange-600"><Clock size={24} /></div>
                   <div>
                     <h4 className="font-bold text-gray-900 uppercase text-xs tracking-widest mb-1">Support Hours</h4>
-                    <p className="text-gray-500 text-sm font-bold">8:00 AM – 8:00 PM, Every Day</p>
+                    <p className="text-gray-500 text-sm font-bold">{contact.hours || '8:00 AM – 8:00 PM, every day'}</p>
                   </div>
                 </div>
               </div>
             </div>
 
+            {(contact.facebook || contact.telegram) && (
             <div>
               <h4 className="font-bold text-gray-900 uppercase text-[10px] tracking-[0.3em] mb-4">Follow Our Updates</h4>
               <div className="flex gap-4">
-                <SocialLink icon={<Facebook size={20} />} href="#" variant="light" size="w-12 h-12" label="Facebook" />
-                <SocialLink icon={<MessageSquare size={20} />} href="#" variant="light" size="w-12 h-12" label="Telegram" />
-                <SocialLink icon={<Globe size={20} />} href="#" variant="light" size="w-12 h-12" label="Website" />
+                {contact.facebook && <SocialLink icon={<Facebook size={20} />} href={contact.facebook} variant="light" size="w-12 h-12" label="Facebook" />}
+                {contact.telegram && <SocialLink icon={<MessageSquare size={20} />} href={contact.telegram} variant="light" size="w-12 h-12" label="Telegram" />}
               </div>
             </div>
+            )}
           </div>
 
           <div className="bg-gray-50 p-8 md:p-10 rounded-[2.5rem] border border-gray-100 shadow-sm relative overflow-hidden">
@@ -116,7 +141,7 @@ const Contact = () => {
                 <p className="text-sm text-gray-500 mb-1">
                   Thanks {form.name}, we've received your message.
                 </p>
-                <p className="text-sm text-gray-500">We'll reply to {form.email} within 24 hours.</p>
+                <p className="text-sm text-gray-500">We'll reply to {form.email} as soon as we can.</p>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="relative z-10 space-y-5">
@@ -150,8 +175,14 @@ const Contact = () => {
 
                 {error && <p className="text-[11px] font-bold text-red-500">{error}</p>}
 
-                <Button type="submit" variant="primary" fullWidth icon={Send} className="py-5 rounded-2xl">
-                  Send Message
+                {/* Robots fill every field; people never see this one */}
+                <input
+                  type="text" name="website" value={form.website} onChange={handleChange}
+                  tabIndex={-1} autoComplete="off" aria-hidden="true"
+                  className="absolute -left-[9999px] h-px w-px opacity-0"
+                />
+                <Button type="submit" variant="primary" fullWidth icon={Send} className="py-5 rounded-2xl" disabled={sending}>
+                  {sending ? 'Sending…' : 'Send Message'}
                 </Button>
               </form>
             )}

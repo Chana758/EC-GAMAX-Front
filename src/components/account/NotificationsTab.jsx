@@ -1,95 +1,205 @@
-import React, { useState } from "react";
-import { Bell, Package, Tag, Info, CheckCheck } from "lucide-react";
-import { storage } from "../../../utils/storage";
-import { formatDate } from "../../../utils/formatDate";
-import ToggleItem from "../../components/account/ToggleItem";
+import React, { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { Bell, CheckCheck, Mail, Send, Loader2, CheckCircle2, ExternalLink } from "lucide-react";
+import notificationApi from "../../api/notificationApi";
+import { setUnread } from "../../hooks/useUnreadNotifications";
+import getErrorMessage from "../../../utils/getErrorMessage";
+import { NOTIFICATION_EVENTS, DEFAULT_EVENT, timeAgo } from "../../../utils/notificationEvents";
 
-// TODO Backend: replace with notificationApi.getMyNotifications().
-// Seeded once into localStorage so the feed feels populated on first visit,
-// but every read/write after that goes through `storage` like the rest
-// of the app's mock persistence (orders, addresses, cart).
-const DEFAULT_NOTIFICATIONS = [
-  {
-    id: 1,
-    type: "order",
-    title: "Order Shipped",
-    message: "Your order is on its way and should arrive within 1–3 business days.",
-    date: new Date(Date.now() - 1000 * 60 * 60 * 6).toISOString(), // 6h ago
-    read: false,
-  },
-  {
-    id: 2,
-    type: "promo",
-    title: "Weekend Flash Sale",
-    message: "Up to 20% off selected Graphics Cards and Power Supplies. Ends Sunday.",
-    date: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(), // 1d ago
-    read: false,
-  },
-  {
-    id: 3,
-    type: "system",
-    title: "Welcome to GAMMAX",
-    message: "Your account was created successfully. Happy shopping!",
-    date: new Date(Date.now() - 1000 * 60 * 60 * 24 * 3).toISOString(), // 3d ago
-    read: true,
-  },
-];
+// Settings → Notifications: where order updates go (email, Telegram) and every update so far.
 
-const ICONS = { order: Package, promo: Tag, system: Info };
-const ICON_STYLE = {
-  order: "bg-blue-50 text-blue-600",
-  promo: "bg-orange-50 text-orange-600",
-  system: "bg-gray-100 text-gray-500",
+const CONNECT_WAIT_MS = 2 * 60 * 1000; // stop waiting for "Start" after 2 minutes
+
+const TelegramCard = () => {
+  const [status, setStatus] = useState(null); // null = loading
+  const [waiting, setWaiting] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const waitUntil = useRef(0);
+
+  useEffect(() => {
+    let alive = true;
+    notificationApi
+      .telegram()
+      .then((s) => alive && setStatus(s))
+      .catch(() => alive && setStatus({ enabled: false }));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // After "Connect": ask every 2.5 s until the customer pressed Start in Telegram
+  useEffect(() => {
+    if (!waiting) return;
+    let stopped = false;
+    let timer;
+    const check = async () => {
+      try {
+        const s = await notificationApi.telegram();
+        if (stopped) return;
+        setStatus(s);
+        if (s.connected) {
+          setWaiting(false);
+          return;
+        }
+      } catch {
+        // try again
+      }
+      if (Date.now() > waitUntil.current) {
+        if (!stopped) setWaiting(false);
+        return;
+      }
+      if (!stopped) timer = setTimeout(check, 2500);
+    };
+    timer = setTimeout(check, 2500);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [waiting]);
+
+  const connect = async () => {
+    setBusy(true);
+    setError("");
+    // Open the window first (browsers block pop-ups opened after a request), then send it to Telegram
+    const win = window.open("", "_blank");
+    try {
+      const { url } = await notificationApi.telegramLink();
+      if (win) win.location.href = url;
+      else window.location.href = url;
+      waitUntil.current = Date.now() + CONNECT_WAIT_MS;
+      setWaiting(true);
+    } catch (err) {
+      win?.close();
+      setError(getErrorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const disconnect = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      setStatus(await notificationApi.telegramUnlink());
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (status && !status.enabled) return null; // the shop has no bot yet
+
+  return (
+    <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-5 rounded-2xl border border-gray-100 bg-white">
+      <span className="p-3 rounded-2xl bg-sky-50 text-sky-500 shrink-0 self-start sm:self-center">
+        <Send size={20} />
+      </span>
+      <div className="flex-1 min-w-0">
+        <p className="font-bold text-sm text-gray-900">Telegram</p>
+        {status === null ? (
+          <p className="text-xs text-gray-400">Loading…</p>
+        ) : status.connected ? (
+          <p className="text-xs text-green-700 font-medium flex items-center gap-1">
+            <CheckCircle2 size={13} /> Connected{status.username ? ` as @${status.username}` : ""}. Order updates come to Telegram too.
+          </p>
+        ) : waiting ? (
+          <p className="text-xs text-gray-600 font-medium flex items-center gap-1.5">
+            <Loader2 size={13} className="animate-spin text-sky-500" /> In Telegram, press <b>Start</b>. This page updates by itself.
+          </p>
+        ) : (
+          <p className="text-xs text-gray-500">Get payment, shipping and delivery updates in Telegram. One tap on Start.</p>
+        )}
+        {error && <p className="text-xs font-bold text-red-500 mt-1">{error}</p>}
+      </div>
+      {status &&
+        (status.connected ? (
+          <button
+            onClick={disconnect}
+            disabled={busy}
+            className="text-[11px] font-black uppercase tracking-widest text-gray-400 hover:text-red-500 disabled:opacity-50 shrink-0"
+          >
+            Disconnect
+          </button>
+        ) : (
+          <button
+            onClick={connect}
+            disabled={busy}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-500 hover:bg-sky-600 disabled:opacity-60 px-4 py-2.5 text-[11px] font-black uppercase tracking-widest text-white shrink-0"
+          >
+            {busy ? <Loader2 size={14} className="animate-spin" /> : <ExternalLink size={14} />}
+            {waiting ? "Open again" : "Connect Telegram"}
+          </button>
+        ))}
+    </div>
+  );
 };
 
 const NotificationsTab = () => {
-  const [prefs, setPrefs] = useState(() =>
-    storage.get("notificationPrefs", { email: true, promo: true })
-  );
-  const [notifications, setNotifications] = useState(() =>
-    storage.get("notifications", DEFAULT_NOTIFICATIONS)
-  );
+  const navigate = useNavigate();
+  const email = useSelector((s) => s.auth.user?.email);
+  const [items, setItems] = useState([]);
+  const [meta, setMeta] = useState(null); // null = first page loading
+  const [page, setPage] = useState(1);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [error, setError] = useState("");
 
-  const togglePref = (key) => {
-    const updated = { ...prefs, [key]: !prefs[key] };
-    setPrefs(updated);
-    storage.set("notificationPrefs", updated);
+  useEffect(() => {
+    let alive = true;
+    notificationApi
+      .list(page)
+      .then((res) => {
+        if (!alive) return;
+        setItems((list) => (page === 1 ? res.data : [...list, ...res.data]));
+        setMeta(res.meta);
+        setUnread(res.meta.unread);
+      })
+      .catch((err) => alive && setError(getErrorMessage(err)))
+      .finally(() => alive && setLoadingMore(false));
+    return () => {
+      alive = false;
+    };
+  }, [page]);
+
+  const unread = items.filter((n) => !n.read_at).length;
+
+  const open = (n) => {
+    if (!n.read_at) {
+      setItems((list) => list.map((x) => (x.id === n.id ? { ...x, read_at: new Date().toISOString() } : x)));
+      setUnread(Math.max(0, (meta?.unread ?? 1) - 1));
+      setMeta((m) => (m ? { ...m, unread: Math.max(0, m.unread - 1) } : m));
+      notificationApi.markRead(n.id).catch(() => {});
+    }
+    if (n.url) navigate(n.url);
   };
 
-  const markAsRead = (id) => {
-    const updated = notifications.map((n) =>
-      n.id === id ? { ...n, read: true } : n
-    );
-    setNotifications(updated);
-    storage.set("notifications", updated);
+  const readAll = () => {
+    setItems((list) => list.map((n) => ({ ...n, read_at: n.read_at ?? new Date().toISOString() })));
+    setMeta((m) => (m ? { ...m, unread: 0 } : m));
+    setUnread(0);
+    notificationApi.markAllRead().catch(() => {});
   };
-
-  const markAllRead = () => {
-    const updated = notifications.map((n) => ({ ...n, read: true }));
-    setNotifications(updated);
-    storage.set("notifications", updated);
-  };
-
-  const unreadCount = notifications.filter((n) => !n.read).length;
 
   return (
     <div className="animate-in slide-in-from-bottom-4 duration-500">
       <h3 className="text-xl font-black uppercase italic mb-8">Notifications</h3>
 
-      {/* Preferences */}
-      <div className="space-y-4 mb-10">
-        <ToggleItem
-          label="Email Notifications"
-          desc="Get updates about your orders via email"
-          checked={prefs.email}
-          onChange={() => togglePref("email")}
-        />
-        <ToggleItem
-          label="Promotion Alerts"
-          desc="Receive news about sales and new gear"
-          checked={prefs.promo}
-          onChange={() => togglePref("promo")}
-        />
+      {/* Where updates go */}
+      <div className="space-y-3 mb-10">
+        <div className="flex items-center gap-4 p-5 rounded-2xl border border-gray-100 bg-white">
+          <span className="p-3 rounded-2xl bg-orange-50 text-orange-600 shrink-0">
+            <Mail size={20} />
+          </span>
+          <div className="min-w-0">
+            <p className="font-bold text-sm text-gray-900">Email</p>
+            <p className="text-xs text-gray-500 truncate">
+              Every order update goes to <b className="text-gray-700">{email}</b>.
+            </p>
+          </div>
+        </div>
+        <TelegramCard />
       </div>
 
       {/* Feed */}
@@ -97,15 +207,15 @@ const NotificationsTab = () => {
         <div className="flex items-center justify-between mb-5">
           <h4 className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-gray-400">
             <Bell size={14} className="text-orange-600" /> Recent Activity
-            {unreadCount > 0 && (
-              <span className="bg-orange-600 text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-black">
-                {unreadCount}
+            {unread > 0 && (
+              <span className="bg-orange-600 text-white text-[9px] min-w-4 h-4 px-1 rounded-full flex items-center justify-center font-black">
+                {unread}
               </span>
             )}
           </h4>
-          {unreadCount > 0 && (
+          {unread > 0 && (
             <button
-              onClick={markAllRead}
+              onClick={readAll}
               className="flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-orange-600 hover:text-orange-700 transition-colors"
             >
               <CheckCheck size={13} /> Mark all read
@@ -113,47 +223,57 @@ const NotificationsTab = () => {
           )}
         </div>
 
-        {notifications.length === 0 ? (
+        {meta === null && !error ? (
+          <div className="space-y-2" aria-busy="true">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="h-20 rounded-2xl bg-gray-100 animate-pulse" />
+            ))}
+          </div>
+        ) : error && items.length === 0 ? (
+          <p className="text-sm text-red-500 font-bold py-10 text-center">{error}</p>
+        ) : items.length === 0 ? (
           <p className="text-sm text-gray-400 font-medium py-10 text-center">
-            You're all caught up — no notifications yet.
+            No notifications yet. Updates about your orders will show up here.
           </p>
         ) : (
           <div className="space-y-2">
-            {notifications
-              .slice()
-              .sort((a, b) => new Date(b.date) - new Date(a.date))
-              .map((n) => {
-                const Icon = ICONS[n.type] || Info;
-                return (
-                  <button
-                    key={n.id}
-                    onClick={() => !n.read && markAsRead(n.id)}
-                    className={`w-full flex items-start gap-4 p-5 rounded-2xl border text-left transition-all ${
-                      n.read
-                        ? "border-gray-50 bg-white"
-                        : "border-orange-100 bg-orange-50/40 hover:border-orange-200"
-                    }`}
-                  >
-                    <div className={`p-2.5 rounded-xl shrink-0 ${ICON_STYLE[n.type]}`}>
-                      <Icon size={16} />
+            {items.map((n) => {
+              const { icon: Icon, cls } = NOTIFICATION_EVENTS[n.event] ?? DEFAULT_EVENT;
+              return (
+                <button
+                  key={n.id}
+                  onClick={() => open(n)}
+                  className={`w-full flex items-start gap-4 p-5 rounded-2xl border text-left transition-all ${
+                    n.read_at ? "border-gray-50 bg-white hover:border-gray-200" : "border-orange-100 bg-orange-50/40 hover:border-orange-200"
+                  }`}
+                >
+                  <div className={`p-2.5 rounded-xl shrink-0 ${cls}`}>
+                    <Icon size={16} />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <p className="font-bold text-sm text-gray-900">{n.title}</p>
+                      {!n.read_at && <span className="w-1.5 h-1.5 rounded-full bg-orange-600 shrink-0" />}
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <p className="font-bold text-sm text-gray-900">{n.title}</p>
-                        {!n.read && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-orange-600 shrink-0" />
-                        )}
-                      </div>
-                      <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-                        {n.message}
-                      </p>
-                      <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mt-2">
-                        {formatDate(n.date)}
-                      </p>
-                    </div>
-                  </button>
-                );
-              })}
+                    <p className="text-xs text-gray-500 mt-1 leading-relaxed">{n.message}</p>
+                    <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mt-2">{timeAgo(n.created_at)}</p>
+                  </div>
+                </button>
+              );
+            })}
+
+            {meta && meta.current_page < meta.last_page && (
+              <button
+                onClick={() => {
+                  setLoadingMore(true);
+                  setPage((p) => p + 1);
+                }}
+                disabled={loadingMore}
+                className="w-full py-3 text-[11px] font-black uppercase tracking-widest text-gray-500 hover:text-orange-600 disabled:opacity-50"
+              >
+                {loadingMore ? "Loading…" : "Show older"}
+              </button>
+            )}
           </div>
         )}
       </div>
