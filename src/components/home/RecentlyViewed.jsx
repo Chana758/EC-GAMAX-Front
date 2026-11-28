@@ -20,7 +20,7 @@ const RecentlyViewed = () => {
   if (viewedProducts.length === 0) return null;
 
   return (
-    <section className="max-w-7xl mx-auto px-4 md:px-16 py-6 md:py-10">
+    <section className="max-w-7xl 3xl:max-w-[100rem] mx-auto px-4 md:px-16 py-6 md:py-10">
       <div className="flex items-center gap-2 mb-6 md:mb-8">
         <History size={16} className="text-orange-600" />
         <h2 className="text-lg md:text-3xl font-black italic uppercase tracking-tighter text-gray-900">

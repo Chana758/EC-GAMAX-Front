@@ -95,7 +95,7 @@ const ProductDetails = () => {
 
   return (
     <div className="min-h-screen bg-white">
-      <div className="max-w-6xl mx-auto px-6 md:px-16 py-10">
+      <div className="max-w-6xl 3xl:max-w-[88rem] mx-auto px-6 md:px-16 py-10">
         <button
           onClick={() => navigate(-1)}
           className="flex items-center gap-2 mb-8 text-xs font-bold uppercase tracking-widest text-gray-400 hover:text-orange-600 transition-colors"

@@ -36,7 +36,7 @@ const Favorites = () => {
 
   return (
     <div className="bg-gray-50/50 min-h-screen">
-      <div className="max-w-7xl mx-auto px-4 md:px-20 py-12">
+      <div className="max-w-7xl 3xl:max-w-[100rem] mx-auto px-4 md:px-16 py-12">
         <div className="flex flex-col md:flex-row md:items-center justify-between mb-10 gap-4">
           <div>
             {/* CHANGED: font-[1000] -> font-black */}
@@ -55,7 +55,7 @@ const Favorites = () => {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 3xl:grid-cols-5 gap-6">
           {favoriteItems.map((product) => (
             <FavoriteCard key={product.id} product={product} onAddToCart={handleAddToCart} />
           ))}

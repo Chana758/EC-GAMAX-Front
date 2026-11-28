@@ -4,6 +4,8 @@
 @theme {
   --font-display: "poppins", "Koulen", sans-serif;
   --font-sans: "Roboto", "Khmer", sans-serif;
+  /* 3xl: big desktop screens from 2200px wide (27" monitors at 2560x1440) */
+  --breakpoint-3xl: 137.5rem;
 }
 
 body {
@@ -24,6 +26,20 @@ body {
 @media (min-width: 1440px) and (max-width: 1919.98px) {
   html {
     font-size: 90%;
+  }
+}
+
+/* ==========================================================
+   Big desktop screens (27" monitors, 2200px+ wide)
+   ----------------------------------------------------------
+   At 2560px the 1280px page left more than half the screen
+   empty and the text looked small. From 2200px (3xl) the base
+   size is 112.5% and pages are up to 100rem (1800px) wide,
+   with one more product per row (3xl:grid-cols-...).
+   ========================================================== */
+@media (min-width: 2200px) {
+  html {
+    font-size: 112.5%;
   }
 }
 

@@ -139,7 +139,7 @@ const Navbar = () => {
     <header className="bg-white sticky top-0 z-[100] font-sans shadow-sm border-b border-gray-100">
 
       {/* 1. TOP BAR (Desktop) */}
-      <div className="hidden md:flex max-w-7xl mx-auto px-20 py-2.5 justify-between items-center border-b border-gray-50">
+      <div className="hidden md:flex max-w-7xl 3xl:max-w-[100rem] mx-auto px-16 py-2.5 justify-between items-center border-b border-gray-50">
         <ul className="flex gap-8">
           {TOP_LINKS.map(({ label, to }) => (
             <li key={to}>
@@ -164,7 +164,7 @@ const Navbar = () => {
       </div>
 
       {/* 2. MAIN NAVIGATION */}
-      <nav className="max-w-7xl mx-auto px-4 md:px-20 py-0 md:py-4 flex justify-between items-center">
+      <nav className="max-w-7xl 3xl:max-w-[100rem] mx-auto px-4 md:px-16 py-0 md:py-4 flex justify-between items-center">
 
         {/* --- MOBILE: one row (menu + logo | search, cart) --- */}
         <div className="w-full md:hidden" ref={mobileNavRef}>

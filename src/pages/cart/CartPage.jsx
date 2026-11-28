@@ -21,7 +21,7 @@ function CartPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-20 py-12 bg-white relative">
+    <div className="max-w-7xl 3xl:max-w-[100rem] mx-auto px-4 sm:px-8 md:px-16 py-12 bg-white relative">
       <div className="flex items-center gap-4 mb-10 border-b pb-6">
         <h2 className="text-3xl font-black uppercase italic tracking-tighter text-gray-900">
           My Shopping Bag

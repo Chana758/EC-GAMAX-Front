@@ -39,7 +39,7 @@ const Footer = () => {
     <footer className="bg-gray-950 text-white font-sans mt-20">
       {/* ===== NEWSLETTER SECTION ===== */}
       <div className="bg-orange-600">
-        <div className="max-w-7xl mx-auto px-6 md:px-20 py-12">
+        <div className="max-w-7xl 3xl:max-w-[100rem] mx-auto px-6 md:px-16 py-12">
           <div className="flex flex-col lg:flex-row justify-between items-center gap-8">
             <div className="text-center lg:text-left">
               {/* CHANGED: font-[1000] -> font-black */}
@@ -72,7 +72,7 @@ const Footer = () => {
 
       {/* ===== MAIN FOOTER ===== */}
       <div className="border-b border-white/5">
-        <div className="max-w-7xl mx-auto px-6 md:px-20 py-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12">
+        <div className="max-w-7xl 3xl:max-w-[100rem] mx-auto px-6 md:px-16 py-16 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-12">
 
           {/* Brand Info */}
           <div className="space-y-6">
@@ -164,7 +164,7 @@ const Footer = () => {
 
       {/* ===== COPYRIGHT ===== */}
       <div className="bg-black py-8">
-        <div className="max-w-7xl mx-auto px-6 md:px-20 flex flex-col md:flex-row justify-between items-center gap-4 text-[10px] font-black uppercase tracking-[0.2em] text-gray-600">
+        <div className="max-w-7xl 3xl:max-w-[100rem] mx-auto px-6 md:px-16 flex flex-col md:flex-row justify-between items-center gap-4 text-[10px] font-black uppercase tracking-[0.2em] text-gray-600">
           <p>© {new Date().getFullYear()} GAMMAX Cambodia. All rights reserved.</p>
           <div className="flex gap-6">
             <Link to="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>

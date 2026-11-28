@@ -62,7 +62,7 @@ const About = () => {
 
   return (
     <div className="bg-[#fbfbfb] py-16 md:py-24">
-      <div className="max-w-7xl mx-auto px-6 lg:px-20">
+      <div className="max-w-7xl 3xl:max-w-[100rem] mx-auto px-6 md:px-16">
         {/* Who we are */}
         <div className="text-center max-w-3xl mx-auto mb-14">
           <span className="text-orange-600 font-black uppercase tracking-[0.4em] text-[10px] mb-4 block">

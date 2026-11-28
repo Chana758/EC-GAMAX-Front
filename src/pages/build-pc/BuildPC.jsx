@@ -88,7 +88,7 @@ const BuildPC = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 md:px-16 py-10 md:py-16">
+    <div className="max-w-7xl 3xl:max-w-[100rem] mx-auto px-4 md:px-16 py-10 md:py-16">
       <div className="text-center mb-12">
         <span className="text-orange-600 font-black uppercase tracking-[0.3em] text-[10px] mb-2 block">
           Build Your Setup
@@ -132,7 +132,7 @@ const BuildPC = () => {
                   <p className="text-sm text-gray-400">No products available in this category yet.</p>
                 )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 3xl:grid-cols-3 gap-3">
                   {options.map((option) => {
                     const isSelected = selections[slot.key]?.id === option.id;
                     const isOut = !option.inStock;

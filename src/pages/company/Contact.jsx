@@ -60,7 +60,7 @@ const Contact = () => {
 
   return (
     <div className="bg-white py-16 md:py-24">
-      <div className="max-w-7xl mx-auto px-6 lg:px-20">
+      <div className="max-w-7xl 3xl:max-w-[100rem] mx-auto px-6 md:px-16">
         <div className="text-center mb-16">
           <span className="text-orange-600 font-black uppercase tracking-[0.3em] text-[10px] mb-4 block">
             Get In Touch

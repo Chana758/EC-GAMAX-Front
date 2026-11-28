@@ -28,7 +28,7 @@ const Deals = () => {
   const topDiscount = Math.max(...deals.map((p) => p.discountPercent || 0));
 
   return (
-    <div className="max-w-7xl mx-auto px-4 md:px-16 py-6 md:py-12">
+    <div className="max-w-7xl 3xl:max-w-[100rem] mx-auto px-4 md:px-16 py-6 md:py-12">
       <Breadcrumb items={[{ label: "Home", to: "/" }, { label: "Deals" }]} />
 
       <div className="bg-gray-900 rounded-[2.5rem] p-8 md:p-12 mb-10 relative overflow-hidden">
@@ -53,7 +53,7 @@ const Deals = () => {
         {deals.length} Products on sale
       </p>
 
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 md:gap-6 items-stretch">
+      <div className="grid grid-cols-2 xl:grid-cols-4 3xl:grid-cols-5 gap-3 sm:gap-4 md:gap-6 items-stretch">
         {deals.map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}

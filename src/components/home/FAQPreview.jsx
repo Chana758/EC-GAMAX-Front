@@ -8,7 +8,7 @@ const FAQPreview = () => {
   const { settings } = useShopSettings();
 
   return (
-    <section className="max-w-7xl mx-auto px-4 md:px-16 py-10 md:py-16">
+    <section className="max-w-7xl 3xl:max-w-[100rem] mx-auto px-4 md:px-16 py-10 md:py-16">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
         <div>
           <span className="text-orange-600 font-black uppercase tracking-[0.3em] text-[10px] mb-2 block">

@@ -77,7 +77,7 @@ const SearchResults = () => {
   const browseCategories = categories.filter((c) => c.slug !== "all");
 
   return (
-    <div className="max-w-7xl mx-auto px-4 md:px-16 py-6 md:py-12">
+    <div className="max-w-7xl 3xl:max-w-[100rem] mx-auto px-4 md:px-16 py-6 md:py-12">
       <Breadcrumb items={[{ label: "Home", to: "/" }, { label: "Search" }]} />
 
       {/* Search box on the page itself */}

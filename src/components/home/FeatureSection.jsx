@@ -20,7 +20,7 @@ const DIVIDERS = [
 // One white bar (not four separate cards) that sits a little over the bottom of the hero,
 // lined up with the page content below it.
 const FeatureSection = () => (
-  <section className="relative z-30 -mt-6 md:-mt-12 max-w-7xl mx-auto px-4 md:px-16">
+  <section className="relative z-30 -mt-6 md:-mt-12 max-w-7xl 3xl:max-w-[100rem] mx-auto px-4 md:px-16">
     <div className="grid grid-cols-2 md:grid-cols-4 overflow-hidden rounded-2xl md:rounded-3xl bg-white shadow-xl shadow-gray-900/[0.06] ring-1 ring-gray-100">
       {FEATURES.map(({ icon: Icon, title, desc }, i) => (
         <div
