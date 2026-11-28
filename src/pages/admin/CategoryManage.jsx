@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, Search, Pencil, Trash2, Loader2 } from 'lucide-react';
 import categoryAdminApi from '../../api/categoryAdminApi';
-import {
-  Modal, ConfirmDialog, Field, Pagination, EmptyRow, useFlash, useDebounced,
-  inputCls, btnPrimary, btnGhost, iconAction, apiError, fieldErrors,
-} from '../../components/admin/AdminUI';
+import { Modal, ConfirmDialog, Field, Pagination, EmptyRow, inputCls, btnPrimary, btnGhost, iconAction } from '../../components/admin/AdminUI';
+import { apiError, fieldErrors } from '../../components/admin/adminHelpers';
+import useFlash from '../../hooks/useFlash';
+import useDebounced from '../../hooks/useDebounced';
 
 const EMPTY = { name: '', slug: '', icon: '', sort_order: 0 };
 
@@ -16,24 +16,34 @@ export default function CategoryManage({ startWithForm = false }) {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const debounced = useDebounced(search);
-  const [loading, setLoading] = useState(true);
+  // New search -> back to page 1 (adjusted while rendering, so no extra request)
+  const [pageFor, setPageFor] = useState(debounced);
+  if (pageFor !== debounced) {
+    setPageFor(debounced);
+    setPage(1);
+  }
 
   const [editing, setEditing] = useState(startWithForm ? 'new' : null);   // null | 'new' | category
   const [deleting, setDeleting] = useState(null);
   const [flashNode, flash] = useFlash();
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const { items, meta } = await categoryAdminApi.list({ page, search: debounced || undefined, per_page: 15 });
-      setRows(items);
-      setMeta(meta);
-    } catch (err) {
-      flash(apiError(err), 'error');
-    } finally {
-      setLoading(false);
-    }
-  }, [page, debounced, flash]);
+  // Same pattern as OrderListAdmin: `loading` until the answer for the current
+  // page/search (or the latest reload) has arrived. Old answers are ignored.
+  const [reload, setReload] = useState(0);
+  const [loadedKey, setLoadedKey] = useState(null);
+  const loadKey = `${page}|${debounced}|${reload}`;
+  const loading = loadedKey !== loadKey;
+  useEffect(() => {
+    let alive = true;
+    categoryAdminApi.list({ page, search: debounced || undefined, per_page: 15 })
+      .then(({ items, meta }) => { if (alive) { setRows(items); setMeta(meta); } })
+      .catch((err) => alive && flash(apiError(err), 'error'))
+      .finally(() => alive && setLoadedKey(`${page}|${debounced}|${reload}`));
+    return () => { alive = false; };
+  }, [page, debounced, reload, flash]);
+
+  // Ask the API again (after a save or a delete)
+  const load = () => setReload((n) => n + 1);
 
   // close the form; if we arrived via /admin/categories/new, go back to the list URL
   const closeForm = () => {
@@ -41,8 +51,6 @@ export default function CategoryManage({ startWithForm = false }) {
     if (startWithForm) navigate('/admin/categories', { replace: true });
   };
 
-  useEffect(() => { load(); }, [load]);
-  useEffect(() => { setPage(1); }, [debounced]);
 
   return (
     <div className="space-y-6">

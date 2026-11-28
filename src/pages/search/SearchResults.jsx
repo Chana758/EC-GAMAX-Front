@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Search } from "lucide-react";
 import useProducts from "../../hooks/useProducts";
@@ -7,6 +7,21 @@ import ProductGrid from "../../components/product/ProductGrid";
 import ProductSort from "../../components/product/ProductSort";
 import Breadcrumb from "../../components/common/Breadcrumb";
 import EmptyState from "../../components/common/EmptyState";
+
+// Category chips shown when there is nothing to list yet
+const CategoryLinks = ({ categories }) => (
+  <div className="flex flex-wrap justify-center gap-2">
+    {categories.map((c) => (
+      <Link
+        key={c.slug}
+        to={`/category/${c.slug}`}
+        className="px-4 py-2 rounded-full bg-gray-100 text-xs font-black uppercase tracking-widest text-gray-600 hover:bg-orange-600 hover:text-white transition-colors"
+      >
+        {c.name}
+      </Link>
+    ))}
+  </div>
+);
 
 const SearchResults = () => {
   const [params, setParams] = useSearchParams();
@@ -18,11 +33,13 @@ const SearchResults = () => {
   const [sortBy, setSortBy] = useState("default");
   const [category, setCategory] = useState("All");
 
-  // New query -> reset input box and category chip
-  useEffect(() => {
+  // New query -> reset input box and category chip (adjusted while rendering)
+  const [shownQuery, setShownQuery] = useState(query);
+  if (shownQuery !== query) {
+    setShownQuery(query);
     setInput(query);
     setCategory("All");
-  }, [query]);
+  }
 
   const results = useMemo(() => (query ? search(query) : []), [query, search]);
 
@@ -59,20 +76,6 @@ const SearchResults = () => {
 
   const browseCategories = categories.filter((c) => c.slug !== "all");
 
-  const CategoryLinks = () => (
-    <div className="flex flex-wrap justify-center gap-2">
-      {browseCategories.map((c) => (
-        <Link
-          key={c.slug}
-          to={`/category/${c.slug}`}
-          className="px-4 py-2 rounded-full bg-gray-100 text-xs font-black uppercase tracking-widest text-gray-600 hover:bg-orange-600 hover:text-white transition-colors"
-        >
-          {c.name}
-        </Link>
-      ))}
-    </div>
-  );
-
   return (
     <div className="max-w-7xl mx-auto px-4 md:px-16 py-6 md:py-12">
       <Breadcrumb items={[{ label: "Home", to: "/" }, { label: "Search" }]} />
@@ -95,7 +98,7 @@ const SearchResults = () => {
           <p className="text-gray-500 font-medium mb-6">
             Type something to search, or browse a category.
           </p>
-          <CategoryLinks />
+          <CategoryLinks categories={browseCategories} />
         </div>
       )}
 
@@ -110,7 +113,7 @@ const SearchResults = () => {
             actionTo="/category/all"
           />
           <div className="mt-2">
-            <CategoryLinks />
+            <CategoryLinks categories={browseCategories} />
           </div>
         </>
       )}

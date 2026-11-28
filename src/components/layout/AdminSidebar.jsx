@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { NavLink, Link } from 'react-router-dom';
 import {
   LayoutDashboard, Package, Layers, ShoppingBag, Users, Ticket,
@@ -62,17 +62,16 @@ const QUICK_ACTIONS = [
 // ==================================
 const useShortScreen = (max = 820) => {
   const query = `(max-height:${max}px)`;
-  const [short, setShort] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia(query).matches,
-  );
-  useEffect(() => {
+  const subscribe = useCallback((onChange) => {
     const mq = window.matchMedia(query);
-    const onChange = (e) => setShort(e.matches);
-    setShort(mq.matches);
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
   }, [query]);
-  return short;
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(query).matches,
+    () => false, // no window (server render)
+  );
 };
 // ========================
 // 3. SMALL COMPONENTS

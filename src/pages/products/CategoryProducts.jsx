@@ -29,12 +29,19 @@ const CategoryProducts = () => {
   const currentCategory = categories.find((c) => c.slug === slug) || categories[0];
   const isAll = currentCategory.slug === "all";
 
-  // Re-runs when the slug changes, and again once categories finish loading
-  useEffect(() => {
-    dispatch(setCategory(currentCategory.name));
+  // Another category (or the categories just loaded): start with clean filters.
+  // Adjusted while rendering, so the old filters never show for the new category.
+  const [filtersFor, setFiltersFor] = useState(currentCategory.name);
+  if (filtersFor !== currentCategory.name) {
+    setFiltersFor(currentCategory.name);
     setSortBy("default");
     setSelectedBrands([]);
     setPriceRange(null);
+  }
+
+  // Tell the products slice which category to show
+  useEffect(() => {
+    dispatch(setCategory(currentCategory.name));
   }, [currentCategory.name, dispatch]);
 
   // Lock page scroll while the mobile drawer is open

@@ -1,5 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { X, Loader2, CheckCircle2, AlertCircle, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useEffect } from 'react';
+import { X, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
+
+// Shared admin UI. Helpers live in adminHelpers.js, hooks in src/hooks/useFlash.jsx and useDebounced.js
+// (a file that exports components should export only components, so Fast Refresh keeps working).
 
 // ====== STYLES (match AdminHeader: orange #E55300 + slate) ======
 export const inputCls =
@@ -13,19 +16,6 @@ export const btnGhost =
 
 export const iconAction =
   'grid h-9 w-9 place-items-center rounded-xl border border-slate-200 bg-white text-slate-500 transition-all hover:border-[#E55300] hover:bg-orange-50 hover:text-[#E55300]';
-
-// ====== LARAVEL ERROR HELPERS ======
-export function apiError(err, fallback = 'Something went wrong. Please try again.') {
-  const data = err?.response?.data;
-  if (data?.errors) return Object.values(data.errors).flat().join(' ');
-  return data?.message || fallback;
-}
-
-// { field: 'first message' } from a 422 response
-export function fieldErrors(err) {
-  const errors = err?.response?.data?.errors || {};
-  return Object.fromEntries(Object.entries(errors).map(([key, msgs]) => [key, msgs[0]]));
-}
 
 // ====== SMALL COMPONENTS ======
 export function Field({ label, error, hint, children }) {
@@ -108,42 +98,4 @@ export function EmptyRow({ colSpan, loading, text }) {
       </td>
     </tr>
   );
-}
-
-// ====== FLASH MESSAGE (tiny toast) ======
-export function useFlash() {
-  const [flash, setFlash] = useState(null);
-  const timer = useRef();
-
-  const show = useCallback((message, type = 'success') => {
-    clearTimeout(timer.current);
-    setFlash({ message, type });
-    timer.current = setTimeout(() => setFlash(null), 3500);
-  }, []);
-
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  const node = flash && (
-    <div
-      role="status"
-      className={`fixed right-6 top-24 z-50 flex items-center gap-2.5 rounded-2xl px-4 py-3 text-sm font-semibold text-white shadow-xl ${
-        flash.type === 'error' ? 'bg-red-600' : 'bg-emerald-600'
-      }`}
-    >
-      {flash.type === 'error' ? <AlertCircle size={18} /> : <CheckCircle2 size={18} />}
-      {flash.message}
-    </div>
-  );
-
-  return [node, show];
-}
-
-// debounce a value (used for search boxes)
-export function useDebounced(value, delay = 400) {
-  const [v, setV] = useState(value);
-  useEffect(() => {
-    const t = setTimeout(() => setV(value), delay);
-    return () => clearTimeout(t);
-  }, [value, delay]);
-  return v;
 }

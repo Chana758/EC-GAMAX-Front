@@ -1,19 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 /**
  * User avatar. Shows the image, or falls back to the initial
  * if there is no src or the image fails to load.
  */
 const Avatar = ({ src, initial, size = 'h-10 w-10', textSize = 'text-sm' }) => {
-  const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [src]);
+  // The src that failed to load. A new src gets a new try, with no effect needed.
+  const [failedSrc, setFailedSrc] = useState(null);
+  const failed = failedSrc === src;
 
   if (src && !failed) {
     return (
       <img
         src={src}
         alt=""
-        onError={() => setFailed(true)}
+        onError={() => setFailedSrc(src)}
         className={`${size} shrink-0 rounded-full object-cover ring-2 ring-orange-200 shadow-sm`}
       />
     );

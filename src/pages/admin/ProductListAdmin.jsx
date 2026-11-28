@@ -1,21 +1,20 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Plus, Search, Pencil, Trash2, Layers, ImageOff } from 'lucide-react';
 import productAdminApi from '../../api/productAdminApi';
 import categoryAdminApi from '../../api/categoryAdminApi';
-import ProductFormModal, { toImageUrl } from '../../components/admin/ProductFormModal';
+import ProductFormModal from '../../components/admin/ProductFormModal';
 import VariantManager from '../../components/admin/VariantManager';
-import {
-  ConfirmDialog, Pagination, EmptyRow, useFlash, useDebounced,
-  inputCls, btnPrimary, iconAction, apiError,
-} from '../../components/admin/AdminUI';
+import { ConfirmDialog, Pagination, EmptyRow, inputCls, btnPrimary, iconAction } from '../../components/admin/AdminUI';
+import { apiError, toImageUrl } from '../../components/admin/adminHelpers';
+import useFlash from '../../hooks/useFlash';
+import useDebounced from '../../hooks/useDebounced';
 
 export default function ProductListAdmin({ startWithForm = false }) {
   const navigate = useNavigate();
   const [rows, setRows] = useState([]);
   const [meta, setMeta] = useState(null);
   const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
 
   const [page, setPage] = useState(1);
   // ?search= comes from the header search
@@ -44,24 +43,37 @@ export default function ProductListAdmin({ startWithForm = false }) {
       .catch((err) => flash(apiError(err), 'error'));
   }, [flash]);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const { items, meta } = await productAdminApi.list({
-        page,
-        per_page: 15,
-        search: debounced || undefined,
-        category_id: categoryId || undefined,
-        is_active: status === '' ? undefined : status,
-      });
-      setRows(items);
-      setMeta(meta);
-    } catch (err) {
-      flash(apiError(err), 'error');
-    } finally {
-      setLoading(false);
-    }
-  }, [page, debounced, categoryId, status, flash]);
+  // New search or filter -> back to page 1 (adjusted while rendering, so no extra request)
+  const filtersKey = `${debounced}|${categoryId}|${status}`;
+  const [pageFor, setPageFor] = useState(filtersKey);
+  if (pageFor !== filtersKey) {
+    setPageFor(filtersKey);
+    setPage(1);
+  }
+
+  // Same pattern as OrderListAdmin: `loading` until the answer for the current
+  // page/filters (or the latest reload) has arrived. Old answers are ignored.
+  const [reload, setReload] = useState(0);
+  const [loadedKey, setLoadedKey] = useState(null);
+  const loadKey = `${page}|${filtersKey}|${reload}`;
+  const loading = loadedKey !== loadKey;
+  useEffect(() => {
+    let alive = true;
+    productAdminApi.list({
+      page,
+      per_page: 15,
+      search: debounced || undefined,
+      category_id: categoryId || undefined,
+      is_active: status === '' ? undefined : status,
+    })
+      .then(({ items, meta }) => { if (alive) { setRows(items); setMeta(meta); } })
+      .catch((err) => alive && flash(apiError(err), 'error'))
+      .finally(() => alive && setLoadedKey(`${page}|${debounced}|${categoryId}|${status}|${reload}`));
+    return () => { alive = false; };
+  }, [page, debounced, categoryId, status, reload, flash]);
+
+  // Ask the API again (after a save or a delete)
+  const load = () => setReload((n) => n + 1);
 
   // close the form; if we arrived via /admin/products/new, go back to the list URL
   const closeForm = () => {
@@ -69,8 +81,6 @@ export default function ProductListAdmin({ startWithForm = false }) {
     if (startWithForm) navigate('/admin/products', { replace: true });
   };
 
-  useEffect(() => { load(); }, [load]);
-  useEffect(() => { setPage(1); }, [debounced, categoryId, status]);
 
   const confirmDelete = async () => {
     setDeleteBusy(true);

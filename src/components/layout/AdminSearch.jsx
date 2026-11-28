@@ -4,8 +4,8 @@ import { Search, Loader2, ShoppingBag, Package, ArrowRight, ImageOff } from 'luc
 import orderAdminApi from '../../api/orderAdminApi';
 import productAdminApi from '../../api/productAdminApi';
 import useDropdown from '../../hooks/usedropdown';
-import { useDebounced } from '../admin/AdminUI';
-import { toImageUrl } from '../admin/ProductFormModal';
+import useDebounced from '../../hooks/useDebounced';
+import { toImageUrl } from '../admin/adminHelpers';
 import { StageBadge } from '../admin/OrderBits';
 import { formatCurrency } from '../../../utils/formatCurrency';
 

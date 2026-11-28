@@ -66,8 +66,9 @@ export default function AdminHeader() {
   const initial = name.charAt(0).toUpperCase();
 
   // 3. Manage dropdowns
-  const notificationDropdown = useDropdown();
-  const profileDropdown = useDropdown();
+  // Destructured: the hook's object holds a ref, and refs must not be read while rendering
+  const { open: notificationsOpen, setOpen: setNotificationsOpen, ref: notificationsRef } = useDropdown();
+  const { open: profileOpen, setOpen: setProfileOpen, ref: profileRef } = useDropdown();
 
   // 4. Notifications = orders that need someone (refreshed every minute)
   const { hasPermission } = usePermission();
@@ -83,13 +84,13 @@ export default function AdminHeader() {
 
   // 5. Open one dropdown and close the other
   const toggleNotifications = () => {
-    notificationDropdown.setOpen((isOpen) => !isOpen);
-    profileDropdown.setOpen(false);
+    setNotificationsOpen((isOpen) => !isOpen);
+    setProfileOpen(false);
   };
 
   const toggleProfile = () => {
-    profileDropdown.setOpen((isOpen) => !isOpen);
-    notificationDropdown.setOpen(false);
+    setProfileOpen((isOpen) => !isOpen);
+    setNotificationsOpen(false);
   };
 
   // 6. Log out
@@ -100,7 +101,7 @@ export default function AdminHeader() {
         console.error('Logout API failed:', error);  
       } finally {
         dispatch(logout());          // clear user/token from Redux
-        profileDropdown.setOpen(false);
+        setProfileOpen(false);
         navigate('/login', { replace: true });
       }
     };
@@ -144,13 +145,13 @@ export default function AdminHeader() {
         </Link>
 
         {/* NOTIFICATIONS */}
-        <div ref={notificationDropdown.ref} className="relative">
+        <div ref={notificationsRef} className="relative">
           <button
             aria-label="Notifications"
-            aria-expanded={notificationDropdown.open}
+            aria-expanded={notificationsOpen}
             onClick={toggleNotifications}
             className={`${iconBtn} ${
-              notificationDropdown.open
+              notificationsOpen
                 ? 'border-[#E55300] bg-orange-50 text-[#E55300] shadow-xs'
                 : iconBtnIdle
             }`}
@@ -164,7 +165,7 @@ export default function AdminHeader() {
             )}
           </button>
 
-          {notificationDropdown.open && (
+          {notificationsOpen && (
             <div className="absolute right-0 mt-3 w-84 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/10">
 
               <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-5 py-4">
@@ -174,7 +175,7 @@ export default function AdminHeader() {
 
                 <Link
                   to="/admin/orders"
-                  onClick={() => notificationDropdown.setOpen(false)}
+                  onClick={() => setNotificationsOpen(false)}
                   className="text-xs font-bold text-[#E55300] hover:underline"
                 >
                   All orders
@@ -193,7 +194,7 @@ export default function AdminHeader() {
                     <NotificationItem
                       key={notification.key}
                       notification={notification}
-                      onOpen={() => notificationDropdown.setOpen(false)}
+                      onOpen={() => setNotificationsOpen(false)}
                     />
                   ))}
                 </ul>
@@ -205,12 +206,12 @@ export default function AdminHeader() {
         <span className="hidden h-7 w-px bg-slate-200 sm:block" />
 
         {/* PROFILE */}
-        <div ref={profileDropdown.ref} className="relative">
+        <div ref={profileRef} className="relative">
           <button
-            aria-expanded={profileDropdown.open}
+            aria-expanded={profileOpen}
             onClick={toggleProfile}
             className={`flex items-center gap-3 rounded-2xl border p-1.5 pl-2 pr-3.5 outline-none transition-all ${
-              profileDropdown.open
+              profileOpen
                 ? 'border-[#E55300] bg-orange-50/50 shadow-xs'
                 : 'border-slate-200 bg-slate-50/80 hover:border-slate-300 hover:bg-slate-100'
             }`}
@@ -234,14 +235,14 @@ export default function AdminHeader() {
             <ChevronDown
               size={15}
               className={`hidden text-slate-400 transition-transform duration-200 lg:block ${
-                profileDropdown.open
+                profileOpen
                   ? 'rotate-180 text-[#E55300]'
                   : ''
               }`}
             />
           </button>
 
-          {profileDropdown.open && (
+          {profileOpen && (
             <div className="absolute right-0 mt-3 w-72 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/10">
 
               {/* User information */}
@@ -265,7 +266,7 @@ export default function AdminHeader() {
               <div className="space-y-1 p-2">
                 <Link
                   to="/settings"
-                  onClick={() => profileDropdown.setOpen(false)}
+                  onClick={() => setProfileOpen(false)}
                   className={menuItem}
                 >
                   <Settings size={18} />

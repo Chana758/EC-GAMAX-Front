@@ -1,24 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { ImagePlus, Loader2, X } from 'lucide-react';
-import api from '../../api/axiosClient';
 import productAdminApi from '../../api/productAdminApi';
 import productApi from '../../api/productApi';
-import {
-  Modal, Field, inputCls, btnPrimary, btnGhost, apiError, fieldErrors,
-} from './AdminUI';
-
-// Backend origin (http://localhost:8000) so "/storage/..." paths can be previewed
-const ORIGIN = (() => {
-  try { return new URL(api.defaults.baseURL).origin; } catch { return ''; }
-})();
-
-// Uploaded files ("/storage/...") live on the backend; seeder files ("/images/...")
-// live in the frontend's public/ folder, so they must NOT get the backend origin.
-export const toImageUrl = (path) => {
-  if (!path) return null;
-  if (/^https?:/.test(path)) return path;
-  return path.startsWith('/storage/') ? `${ORIGIN}${path}` : path;
-};
+import { Modal, Field, inputCls, btnPrimary, btnGhost } from './AdminUI';
+import { apiError, fieldErrors, toImageUrl } from './adminHelpers';
 
 const MAX_GALLERY = 8;
 const sameList = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);

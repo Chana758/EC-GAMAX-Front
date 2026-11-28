@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2, Loader2, X } from 'lucide-react';
 import productAdminApi from '../../api/productAdminApi';
-import {
-  Modal, Field, ConfirmDialog, inputCls, btnPrimary, btnGhost, iconAction, apiError, fieldErrors,
-} from './AdminUI';
+import { Modal, Field, ConfirmDialog, inputCls, btnPrimary, btnGhost, iconAction } from './AdminUI';
+import { apiError, fieldErrors } from './adminHelpers';
 
 const money = (n) => (n == null ? '—' : `$${Number(n).toFixed(2)}`);
 
@@ -17,23 +16,26 @@ const toConfig = (rows) =>
 
 export default function VariantManager({ product, onClose, onChanged, flash }) {
   const [variants, setVariants] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(null); // null | 'new' | variant
   const [deleting, setDeleting] = useState(null);
   const [busy, setBusy] = useState(false);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      setVariants(await productAdminApi.variants(product.id));
-    } catch (err) {
-      flash(apiError(err), 'error');
-    } finally {
-      setLoading(false);
-    }
-  }, [product.id, flash]);
+  // `loading` until the answer for this product (or the latest reload) has arrived
+  const [reload, setReload] = useState(0);
+  const [loadedKey, setLoadedKey] = useState(null);
+  const loadKey = `${product.id}|${reload}`;
+  const loading = loadedKey !== loadKey;
+  useEffect(() => {
+    let alive = true;
+    productAdminApi.variants(product.id)
+      .then((list) => alive && setVariants(list))
+      .catch((err) => alive && flash(apiError(err), 'error'))
+      .finally(() => alive && setLoadedKey(`${product.id}|${reload}`));
+    return () => { alive = false; };
+  }, [product.id, reload, flash]);
 
-  useEffect(() => { load(); }, [load]);
+  // Ask the API again (after a save or a delete)
+  const load = () => setReload((n) => n + 1);
 
   const saved = (msg) => { setEditing(null); flash(msg); load(); onChanged?.(); };
 

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Printer, Loader2 } from 'lucide-react';
 import orderAdminApi from '../../api/orderAdminApi';
-import { apiError } from '../../components/admin/AdminUI';
+import { apiError } from '../../components/admin/adminHelpers';
 import { formatDateTime } from '../../components/admin/orderHelpers';
 import { ADMIN_PAYMENT_STATUS, PAYMENT_METHOD_LABEL, SHOP_INFO } from '../../../utils/adminConstants';
 import { formatCurrency } from '../../../utils/formatCurrency';

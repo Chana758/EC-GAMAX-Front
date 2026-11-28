@@ -1,0 +1,11 @@
+import { useEffect, useState } from 'react';
+
+// debounce a value (used for search boxes)
+export default function useDebounced(value, delay = 400) {
+  const [v, setV] = useState(value);
+  useEffect(() => {
+    const t = setTimeout(() => setV(value), delay);
+    return () => clearTimeout(t);
+  }, [value, delay]);
+  return v;
+}

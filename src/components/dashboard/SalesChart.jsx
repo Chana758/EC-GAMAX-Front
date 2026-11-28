@@ -30,7 +30,7 @@ const Mini = ({ label, value }) => (
 
 export default function SalesChart({ data }) {
   const [range, setRange] = useState('week');
-  const rows = data?.[range] ?? [];
+  const rows = useMemo(() => data?.[range] ?? [], [data, range]);
 
   const { total, avg, best } = useMemo(() => {
     const sum = rows.reduce((s, r) => s + r.revenue, 0);

@@ -32,9 +32,13 @@ const ProductDetails = () => {
   const { getBySlug, isLoading } = useProducts();
   const { isAuthenticated } = useAuth();
   const { recordView } = useRecentlyViewed();
-  const [variantId, setVariantId] = useState(null);
-
   const product = getBySlug(slug);
+
+  // The variant picked on this product. Opening another product starts again from its
+  // default, because the choice is remembered together with the product id.
+  const [picked, setPicked] = useState({ productId: null, variantId: null });
+  const variantId = picked.productId === product?.id ? picked.variantId : null;
+  const setVariantId = (id) => setPicked({ productId: product?.id, variantId: id });
   const { reviews, addReview, reviewCount, averageRating } = useReviews(product?.id);
 
   const isFavorite = useSelector((state) =>
@@ -47,7 +51,6 @@ const ProductDetails = () => {
   useEffect(() => {
     if (product?.id) {
       recordView(product.id);
-      setVariantId(null);
       window.scrollTo({ top: 0, behavior: "instant" });
     }
   }, [product?.id, recordView]);
