@@ -39,4 +39,10 @@ const useShopSettings = () => {
   return { settings, isLoading: !settings && !error, error, getProvince };
 };
 
+// After staff change a setting (e.g. the riel rate): the next page that asks loads it again
+export const forgetShopSettings = () => {
+  cached = null;
+  pending = null;
+};
+
 export default useShopSettings;

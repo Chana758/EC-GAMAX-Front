@@ -10,12 +10,15 @@ const PaymentMethod = ({ selected, onSelect, settings, province, itemsTotal }) =
   const codProblem = codUnavailableReason(settings, province, itemsTotal);
   const khqr = settings?.khqr;
   const hours = khqr?.pay_within_hours ?? 24;
+  const both = khqr?.dynamic && khqr?.currencies?.length > 1;
 
   const info = {
     khqr: {
       label: "KHQR",
       icon: QrCode,
-      desc: `Scan our QR with ABA, ACLEDA, Wing or any Bakong app after you order. Pay within ${hours} hours; we ship once the payment arrives.`,
+      desc: `Scan our QR with ABA, ACLEDA, Wing or any Bakong app after you order${
+        both ? ", in dollars or riel" : ""
+      }. Pay within ${hours} hours; we ship once the payment arrives.`,
       badges: [
         prov?.cod_fee > 0 && "No COD fee",
         settings?.free_shipping_for_prepaid && "Free delivery",

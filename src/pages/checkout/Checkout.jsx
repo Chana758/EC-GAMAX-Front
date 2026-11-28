@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, Truck, Lock, AlertTriangle, RefreshCw, Tag, Load
 import useCart from "../../hooks/useCart";
 import useShopSettings from "../../hooks/useShopSettings";
 import orderApi from "../../api/orderApi";
-import { formatCurrency, formatPayment } from "../../../utils/formatCurrency";
+import { formatCurrency, formatPayment, toRiel } from "../../../utils/formatCurrency";
 import getErrorMessage from "../../../utils/getErrorMessage";
 import {
   mapAddress,
@@ -481,13 +481,25 @@ const Checkout = () => {
                     </span>
                     <span className="text-2xl font-black text-orange-500 italic">{formatCurrency(quote.total)}</span>
                   </div>
-                  {/* KHQR in riel: the amount the customer will type in the bank app */}
-                  {quote.payment_currency === "KHR" && (
-                    <div className={summaryRow}>
-                      <span>Pay by KHQR</span>
-                      <span className="text-white font-bold">{formatPayment(quote.payment_amount, "KHR")}</span>
-                    </div>
-                  )}
+                  {/* KHQR: what the customer can transfer. With Bakong they pick dollars or riel on the payment page */}
+                  {method !== "cod" &&
+                    (settings?.khqr?.dynamic && settings.khqr.currencies?.length > 1 ? (
+                      <div className={summaryRow}>
+                        <span>Pay by KHQR</span>
+                        <span className="text-white font-bold text-right">
+                          {formatCurrency(quote.total)}
+                          <span className="text-gray-400 font-medium"> or </span>
+                          {formatPayment(toRiel(quote.total, settings.khqr.khr_per_usd), "KHR")}
+                        </span>
+                      </div>
+                    ) : (
+                      quote.payment_currency === "KHR" && (
+                        <div className={summaryRow}>
+                          <span>Pay by KHQR</span>
+                          <span className="text-white font-bold">{formatPayment(quote.payment_amount, "KHR")}</span>
+                        </div>
+                      )
+                    ))}
                 </div>
 
                 <label className="flex items-start gap-3 cursor-pointer">
