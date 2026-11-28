@@ -12,7 +12,7 @@ const SLIDE_MS = 6000; // time on each slide
 // Phones and tablets: the 900 x 1200 picture (3:4), text at the bottom.
 // Laptops and up (lg): the 1920 x 800 one at 90% of the screen height (560-900px, never taller
 // than 64% of the width), text on the left. The picture is cut on its empty left side when
-// needed (object-right), so the products always stay in view.
+// needed (85% from the left), so the products always stay in view.
 const FRAME =
   "relative w-full overflow-hidden bg-[#05070F] aspect-[3/4] max-h-[85vh] md:max-h-[72vh] lg:aspect-auto lg:h-[clamp(560px,90vh,900px)] lg:max-h-[64vw]";
 
@@ -88,7 +88,7 @@ const HeroSection = ({ slides = [], loading = false }) => {
               alt=""
               loading={i === 0 ? "eager" : "lazy"}
               fetchPriority={i === 0 ? "high" : "auto"}
-              className={`h-full w-full object-cover object-[70%_center] lg:object-right transition-transform duration-[7000ms] ease-out motion-reduce:transition-none ${
+              className={`h-full w-full object-cover object-[70%_center] lg:object-[85%_center] transition-transform duration-[7000ms] ease-out motion-reduce:transition-none ${
                 i === active ? "scale-[1.04]" : "scale-100"
               }`}
             />
