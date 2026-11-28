@@ -65,7 +65,8 @@ export default function SettingsAdmin() {
         <p className="text-sm text-slate-500">How the shop works. Changes apply to new orders and new QR codes.</p>
       </div>
 
-      <section className="max-w-3xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs">
+      <ShopSettingsCards first={
+      <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs">
         <header className="flex items-center gap-3 border-b border-slate-100 px-6 py-4">
           <span className="grid h-10 w-10 place-items-center rounded-2xl bg-red-50 text-red-600"><QrCode size={20} /></span>
           <div>
@@ -165,8 +166,7 @@ export default function SettingsAdmin() {
           </form>
         )}
       </section>
-
-      <ShopSettingsCards />
+      } />
     </div>
   );
 }
