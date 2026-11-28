@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { Mail, Phone, MapPin, Send, Facebook, MessageSquare, CheckCircle2, Clock } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import { Mail, Phone, MapPin, Send, Facebook, MessageSquare, CheckCircle2, Clock, Package, HelpCircle, Bell, ChevronRight } from 'lucide-react';
 import { isValidEmail, isRequired } from "../../../utils/validateForm";
 import notificationApi from "../../api/notificationApi";
 import useShopSettings from "../../hooks/useShopSettings";
@@ -11,8 +13,10 @@ import Button from "../../components/common/Button";
 const Contact = () => {
   const { settings } = useShopSettings();
   const contact = settings?.contact ?? {};
+  const user = useSelector((s) => s.auth.user);
+  // Logged in: name and email are filled in already.
   // "website" is a trap for robots: people never see it, so it stays empty
-  const [form, setForm] = useState({ name: '', email: '', message: '', website: '' });
+  const [form, setForm] = useState(() => ({ name: user?.name ?? '', email: user?.email ?? '', message: '', website: '' }));
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
@@ -62,10 +66,10 @@ const Contact = () => {
             Get In Touch
           </span>
           <h1 className="text-4xl md:text-5xl font-black italic uppercase tracking-tighter text-gray-900 mb-4">
-            Contact <span className="text-orange-600 font-black">Support</span>
+            Contact <span className="text-orange-600 font-black">Us</span>
           </h1>
           <p className="text-gray-500 font-medium max-w-xl mx-auto">
-            Have a question about a product or need technical assistance? Our team is ready to help you.
+            A question about a product, an order or a warranty? Send us a message and we'll reply by email.
           </p>
         </div>
 
@@ -106,12 +110,10 @@ const Contact = () => {
                 </div>
                 )}
 
-                {/* NEW: business hours — a standard trust signal missing
-                    from the original page */}
                 <div className="flex items-start gap-5">
                   <div className="bg-orange-100 p-3 rounded-2xl text-orange-600"><Clock size={24} /></div>
                   <div>
-                    <h4 className="font-bold text-gray-900 uppercase text-xs tracking-widest mb-1">Support Hours</h4>
+                    <h4 className="font-bold text-gray-900 uppercase text-xs tracking-widest mb-1">Opening Hours</h4>
                     <p className="text-gray-500 text-sm font-bold">{contact.hours || '8:00 AM – 8:00 PM, every day'}</p>
                   </div>
                 </div>
@@ -127,6 +129,26 @@ const Contact = () => {
               </div>
             </div>
             )}
+
+            {/* Answers people usually look for, before they write */}
+            <div className="rounded-3xl border border-gray-100 bg-gray-50 p-6">
+              <h4 className="font-bold text-gray-900 uppercase text-[10px] tracking-[0.3em] mb-4">Quick Help</h4>
+              <ul className="space-y-1">
+                {[
+                  { to: '/orders', icon: Package, label: 'Where is my order?' },
+                  { to: '/faqs', icon: HelpCircle, label: 'Delivery, payment and warranty answers' },
+                  { to: '/settings?tab=notifications', icon: Bell, label: 'Get order updates in Telegram' },
+                ].map(({ to, icon: Icon, label }) => (
+                  <li key={to}>
+                    <Link to={to} className="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold text-gray-700 hover:bg-white hover:text-orange-600 transition-colors">
+                      <Icon size={18} className="text-orange-600 shrink-0" />
+                      <span className="flex-1">{label}</span>
+                      <ChevronRight size={16} className="text-gray-300 group-hover:text-orange-600" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
           <div className="bg-gray-50 p-8 md:p-10 rounded-[2.5rem] border border-gray-100 shadow-sm relative overflow-hidden">
@@ -169,7 +191,7 @@ const Contact = () => {
                   name="message"
                   value={form.message}
                   onChange={handleChange}
-                  placeholder="Tell us about your inquiry..."
+                  placeholder="Tell us how we can help. For an order, include your order number."
                   rows="5"
                 />
 

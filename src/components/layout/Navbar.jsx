@@ -1,4 +1,4 @@
-import { Heart, ShoppingCart, User, Menu, X, Search, LogOut, Settings, Package } from "lucide-react";
+import { Heart, ShoppingCart, User, Menu, X, Search, LogOut, Settings, Package, Truck } from "lucide-react";
 import NotificationBell from "./NotificationBell";
 import useUnreadNotifications from "../../hooks/useUnreadNotifications";
 import React, { useRef, useState } from "react";
@@ -10,8 +10,20 @@ import CartDrawer from "../cart/CartDrawer";
 import SearchDropdown from "./SearchDropdown";
 import MobileMenu from "./MobileMenu";
 import useCart from "../../hooks/useCart";
+import useShopSettings from "../../hooks/useShopSettings";
+import { FREE_SHIPPING_THRESHOLD } from "../../../utils/constants";
 import authApi from '../../api/authApi';
 import { logout } from '../../features/auth/authSlice';
+
+// Desktop top bar
+const TOP_LINKS = [
+  { label: "Home", to: "/" },
+  { label: "Deals", to: "/deals" },
+  { label: "Build PC", to: "/build-pc" },
+  { label: "About Us", to: "/about" },
+  { label: "FAQs", to: "/faqs" },
+  { label: "Contact Us", to: "/contact" },
+];
 
 // Phone header buttons: 40px round tap targets with a small count bubble
 const MOBILE_ICON = "relative grid h-10 w-10 place-items-center rounded-full text-gray-800 transition-colors active:bg-gray-100";
@@ -58,6 +70,8 @@ const Navbar = () => {
   const filteredItems = useSelector((state) => state.product.filteredItems);
   const allItems = useSelector((state) => state.product.items);
   const { count: cartCount } = useCart();
+  const { settings } = useShopSettings();
+  const freeOver = settings ? Number(settings.free_shipping_over) : FREE_SHIPPING_THRESHOLD;
   const favoriteItems = useSelector((state) => state.favorite.items);
   const { isAuthenticated, user } = useSelector((state) => state.auth);
 
@@ -127,23 +141,25 @@ const Navbar = () => {
       {/* 1. TOP BAR (Desktop) */}
       <div className="hidden md:flex max-w-7xl mx-auto px-20 py-2.5 justify-between items-center border-b border-gray-50">
         <ul className="flex gap-8">
-          {["Home", "Deals", "Build PC", "About", "FAQs", "Contact"].map((item) => (
-            <li key={item}>
+          {TOP_LINKS.map(({ label, to }) => (
+            <li key={to}>
               <NavLink
-                to={item === "Home" ? "/" : `/${item.toLowerCase().replace(/\s+/g, "-")}`}
+                to={to}
+                end={to === "/"}
                 className={({ isActive }) =>
                   `text-[10px] font-black uppercase tracking-[0.2em] transition-all ${
                     isActive ? "text-orange-600 border-b-2 border-orange-600" : "text-gray-500 hover:text-orange-600"
                   }`
                 }
               >
-                {item}
+                {label}
               </NavLink>
             </li>
           ))}
         </ul>
         <div className="flex items-center gap-2 text-[10px] font-black text-gray-500 uppercase tracking-widest">
-          <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span> Cambodia Store
+          <Truck size={14} className="text-orange-600" />
+          {freeOver > 0 ? `Free delivery in Cambodia over $${freeOver}` : "Delivery to all of Cambodia"}
         </div>
       </div>
 

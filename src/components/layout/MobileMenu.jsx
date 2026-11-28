@@ -70,7 +70,7 @@ const MobileMenu = ({
           <MobileLink to="/build-pc" icon={<Cpu size={20} />} label="Build PC" onClick={onClose} />
           <MobileLink to="/about" icon={<Info size={20} />} label="About Us" onClick={onClose} />
           <MobileLink to="/faqs" icon={<HelpCircle size={20} />} label="FAQs" onClick={onClose} />
-          <MobileLink to="/contact" icon={<Mail size={20} />} label="Contact" onClick={onClose} />
+          <MobileLink to="/contact" icon={<Mail size={20} />} label="Contact Us" onClick={onClose} />
 
           <div className="my-3 border-t border-gray-100 mx-3" />
           <p className="px-4 text-[10px] font-black text-gray-300 uppercase tracking-widest mb-2">Account & Shop</p>
