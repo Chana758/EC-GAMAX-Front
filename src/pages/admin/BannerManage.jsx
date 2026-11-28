@@ -360,7 +360,7 @@ function BannerForm({ banner, onClose, onSaved }) {
 
         <ImageInput
           label="Desktop picture"
-          hint="1920 × 800 px. Keep the left side plain: the text goes there."
+          hint="1920 × 800 px (3840 × 1600 looks sharpest on Retina screens). Keep the left side plain: the text goes there."
           value={form.image}
           error={errors.image}
           uploading={uploading === 'image'}
@@ -368,7 +368,7 @@ function BannerForm({ banner, onClose, onSaved }) {
         />
         <ImageInput
           label="Phone picture (optional)"
-          hint="900 × 1200 px, products in the top half. Without it, phones get the desktop picture."
+          hint="900 × 1200 px or 1350 × 1800, products in the top half. Without it, phones get the desktop picture."
           value={form.mobile_image}
           error={errors.mobile_image}
           uploading={uploading === 'mobile_image'}
