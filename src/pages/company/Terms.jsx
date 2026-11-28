@@ -1,11 +1,12 @@
 import React from "react";
 import Breadcrumb from "../../components/common/Breadcrumb";
-import { POLICY } from "../../../utils/constants";
+import useShopSettings from "../../hooks/useShopSettings";
+import { policyOf } from "../../../utils/policy";
 
 // Written to match how the shop really works (checkout, KHQR, COD, cancellations).
-// The promises (warranty, returns) come from POLICY in utils/constants.js.
+// The promises (warranty, returns) come from Admin > Settings (policy).
 // The shop owner should have these terms checked before launch.
-const SECTIONS = [
+const sections = (POLICY) => [
   {
     title: "1. About these terms",
     body: "These terms apply when you use the GAMMAX website or place an order with us. By placing an order you agree to them. If you do not agree, please do not order.",
@@ -28,7 +29,7 @@ const SECTIONS = [
   },
   {
     title: "6. Warranty and returns",
-    body: `${POLICY.warranty} Within ${POLICY.returnDays} days of delivery we accept returns of products with a factory defect; contact us with your order number and photos of the problem. Damage from misuse, accidents or opening sealed parts is not covered.`,
+    body: `${POLICY.warranty} ${POLICY.returnDays > 0 ? `Within ${POLICY.returnDays} days of delivery we accept returns of products with a factory defect; contact us with your order number and photos of the problem.` : "Products with a factory defect are handled under the manufacturer's warranty."} Damage from misuse, accidents or opening sealed parts is not covered.`,
   },
   {
     title: "7. Reviews and questions",
@@ -44,7 +45,10 @@ const SECTIONS = [
   },
 ];
 
-const Terms = () => (
+const Terms = () => {
+  const SECTIONS = sections(policyOf(useShopSettings().settings));
+
+  return (
   <div className="max-w-4xl mx-auto px-6 md:px-16 py-12">
     <Breadcrumb items={[{ label: "Home", to: "/" }, { label: "Terms of Service" }]} />
 
@@ -70,5 +74,6 @@ const Terms = () => (
     </div>
   </div>
 );
+};
 
 export default Terms;

@@ -6,8 +6,9 @@ import { apiError, fieldErrors } from '../../components/admin/adminHelpers';
 import useFlash from '../../hooks/useFlash';
 import { forgetShopSettings } from '../../hooks/useShopSettings';
 import { formatCurrency, formatPayment, toRiel } from '../../../utils/formatCurrency';
+import ShopSettingsCards from '../../components/admin/ShopSettingsCards';
 
-// Admin → Settings. For now: how customers pay by KHQR (riel rate, currency asked first).
+// Admin → Settings: KHQR (riel rate, currency asked first), then delivery, orders, shop info, alerts and promises.
 
 const CURRENCY_LABEL = { USD: 'Dollar $', KHR: 'Riel ៛' };
 
@@ -164,6 +165,8 @@ export default function SettingsAdmin() {
           </form>
         )}
       </section>
+
+      <ShopSettingsCards />
     </div>
   );
 }

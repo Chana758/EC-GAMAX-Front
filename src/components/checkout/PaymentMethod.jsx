@@ -1,7 +1,7 @@
 import React from "react";
 import { ShieldCheck, Banknote, QrCode, Wallet, BadgeCheck, Check } from "lucide-react";
 import { formatCurrency } from "../../../utils/formatCurrency";
-import { POLICY } from "../../../utils/constants";
+import { policyOf } from "../../../utils/policy";
 import { codUnavailableReason } from "../../../utils/mapOrder";
 
 // The methods (and their order) come from the server: GET /settings -> payment_methods
@@ -93,8 +93,8 @@ const PaymentMethod = ({ selected, onSelect, settings, province, itemsTotal }) =
           <ShieldCheck size={14} /> Your protection
         </p>
         {[
-          POLICY.inspectBeforeAccept,
-          selected === "cod" ? "You pay nothing until your order arrives." : POLICY.refundIfShopCancels,
+          policyOf(settings).inspectBeforeAccept,
+          selected === "cod" ? "You pay nothing until your order arrives." : policyOf(settings).refundIfShopCancels,
         ].map((line) => (
           <p key={line} className="flex items-start gap-2 text-xs text-gray-600 leading-relaxed">
             <BadgeCheck size={14} className="text-green-600 mt-0.5 shrink-0" /> {line}

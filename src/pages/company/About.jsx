@@ -4,13 +4,14 @@ import { Tag, QrCode, PackageCheck, ShieldCheck, Search, CreditCard, Truck, Bell
 import pic from "../../assets/Images/pc1.jpg";
 import useShopSettings from "../../hooks/useShopSettings";
 import { shopFacts } from "../../data/faqs";
-import { POLICY } from "../../../utils/constants";
+import { policyOf } from "../../../utils/policy";
 
 // Everything on this page is true for the shop today: numbers come from the
-// shop settings (GET /api/v1/settings), promises from POLICY in utils/constants.js.
+// shop settings (GET /api/v1/settings), promises from Admin > Settings (policy).
 const About = () => {
   const { settings } = useShopSettings();
   const f = shopFacts(settings);
+  const POLICY = policyOf(settings);
 
   const payWays = [f.hasKhqr && "KHQR", f.hasCod && "Cash"].filter(Boolean).join(" · ");
 

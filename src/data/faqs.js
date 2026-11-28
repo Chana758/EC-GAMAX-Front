@@ -1,5 +1,6 @@
 import { Truck, ShieldCheck, Wrench, CreditCard } from "lucide-react";
-import { FREE_SHIPPING_THRESHOLD, POLICY } from "../../utils/constants";
+import { FREE_SHIPPING_THRESHOLD } from "../../utils/constants";
+import { policyOf } from "../../utils/policy";
 
 // FAQs page + the 3 cards on the home page.
 // Answers that depend on shop rules (delivery days and fees, free delivery, payment)
@@ -53,6 +54,7 @@ export const shopFacts = (settings) => {
 
 export const buildFaqCategories = (settings) => {
   const f = shopFacts(settings);
+  const POLICY = policyOf(settings);
   const free = f.freeOver > 0;
 
   const feeText =
@@ -157,7 +159,7 @@ export const buildFaqCategories = (settings) => {
         },
         {
           question: "Can I return a product?",
-          answer: `Within ${POLICY.returnDays} days of delivery we accept returns of products with a factory defect. Contact us with your order number and photos of the problem. Damage from misuse or accidents isn't covered.`,
+          answer: `${POLICY.returnDays > 0 ? `Within ${POLICY.returnDays} days of delivery we accept returns of products with a factory defect. Contact us with your order number and photos of the problem. Damage from misuse or accidents isn't covered.` : "Products with a factory defect are repaired or replaced under the manufacturer's warranty. Contact us with your order number and photos of the problem."}`,
         },
         {
           question: "What if the shop cancels my order?",
