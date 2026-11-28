@@ -43,7 +43,9 @@ const ProductInfo = ({
       </h1>
 
       <div className="mb-6">
-        <Rating count={Math.round(averageRating)} reviewCount={reviewCount} />
+        <a href="#reviews" className="w-fit" title="See the reviews">
+          <Rating count={Math.round(averageRating)} reviewCount={reviewCount} />
+        </a>
       </div>
 
       <div className="flex items-baseline gap-3 mb-6">
@@ -72,7 +74,7 @@ const ProductInfo = ({
 
       {isOutOfStock ? (
         // Stock alerts belong to a variant (/variants/{id}/stock-alerts)
-        <NotifyMeForm productId={product.id} variantId={selectedVariant?.id} />
+        <NotifyMeForm slug={product.slug} variantId={selectedVariant?.id} />
       ) : (
         <div className="flex gap-4 mb-10">
           <Button

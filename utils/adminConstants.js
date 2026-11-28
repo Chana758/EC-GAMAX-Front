@@ -20,6 +20,8 @@ export const PERMISSION = {
   USER: 'user.view',
   COUPON: 'coupon.view',
   REVIEW: 'review.view',
+  QUESTION: 'question.view',
+  MESSAGE: 'message.view',
   BANNER: 'banner.view',
   REPORT: 'report.view',
   ACTIVITY: 'activity.view',

@@ -1,52 +1,70 @@
-import { useState, useCallback } from "react";
-import { storage } from "../../utils/storage";
+import { useCallback, useEffect, useState } from "react";
+import productExtrasApi from "../api/productExtrasApi";
 
-// TODO Backend: replace with reviewApi (GET/POST /variants/{id}/reviews, approved only).
-// Until then reviews are kept in this browser's localStorage, per product.
-// No seed data: a product with no reviews shows an empty state.
-const load = (productId) => storage.get(`reviews:${productId}`, []);
+const EMPTY = { reviews: [], summary: { average: null, count: 0, stars: {} }, me: null, page: 1, lastPage: 1 };
 
-// Best-effort check: the product appears in a saved order (cart items carry productId)
-const hasBeenOrdered = (productId) => {
-  const orders = storage.get("orders", []);
-  return orders.some((order) =>
-    order.items?.some((item) => (item.productId ?? item.id) === productId)
-  );
-};
+// Reviews of one product from the API (only buyers who received it can write one)
+const useReviews = (slug) => {
+  const [state, setState] = useState({ slug: null, ...EMPTY, loading: true });
+  const [version, setVersion] = useState(0); // bump to load again (after writing a review)
 
-const useReviews = (productId) => {
-  const [state, setState] = useState(() => ({ id: productId, list: load(productId) }));
+  useEffect(() => {
+    if (!slug) return;
+    let alive = true;
+    productExtrasApi
+      .reviews(slug, 1)
+      .then((res) => {
+        if (!alive) return;
+        setState({
+          slug,
+          reviews: res.data ?? [],
+          summary: res.summary ?? EMPTY.summary,
+          me: res.me ?? null,
+          page: res.meta?.current_page ?? 1,
+          lastPage: res.meta?.last_page ?? 1,
+          loading: false,
+        });
+      })
+      .catch(() => alive && setState({ slug, ...EMPTY, loading: false }));
+    return () => {
+      alive = false;
+    };
+  }, [slug, version]);
 
-  // Product changed (same component, new route param): reload during render
-  let reviews = state.list;
-  if (state.id !== productId) {
-    reviews = load(productId);
-    setState({ id: productId, list: reviews });
-  }
+  const loadMore = useCallback(async () => {
+    if (state.page >= state.lastPage) return;
+    const res = await productExtrasApi.reviews(slug, state.page + 1);
+    setState((s) => ({
+      ...s,
+      reviews: [...s.reviews, ...(res.data ?? [])],
+      page: res.meta?.current_page ?? s.page + 1,
+      lastPage: res.meta?.last_page ?? s.lastPage,
+    }));
+  }, [slug, state.page, state.lastPage]);
 
-  const addReview = useCallback(
-    ({ name, rating, comment }) => {
-      const newReview = {
-        id: Date.now(),
-        name,
-        rating,
-        comment,
-        date: new Date().toISOString(),
-        verified: hasBeenOrdered(productId),
-      };
-      const updated = [newReview, ...reviews];
-      setState({ id: productId, list: updated });
-      storage.set(`reviews:${productId}`, updated);
+  // { rating, title, comment } -> the server's message; throws on errors (the form shows them)
+  const saveReview = useCallback(
+    async (body) => {
+      const res = await productExtrasApi.saveReview(slug, body);
+      setVersion((v) => v + 1);
+      return res.message;
     },
-    [productId, reviews]
+    [slug]
   );
 
-  const reviewCount = reviews.length;
-  const averageRating = reviewCount
-    ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviewCount
-    : 0;
+  const current = state.slug === slug ? state : { ...EMPTY, loading: true };
 
-  return { reviews, addReview, reviewCount, averageRating };
+  return {
+    reviews: current.reviews,
+    summary: current.summary,
+    me: current.me,
+    loading: current.loading,
+    hasMore: current.page < current.lastPage,
+    loadMore,
+    saveReview,
+    reviewCount: current.summary.count ?? 0,
+    averageRating: current.summary.average ?? 0,
+  };
 };
 
 export default useReviews;

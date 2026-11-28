@@ -99,8 +99,8 @@ const HeroSection = ({ slides = [], loading = false }) => {
       {/* Keeps the text readable on any picture: dark at the bottom on phones/tablets, on the left on laptops */}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05070F] from-10% via-[#05070F]/70 via-40% to-transparent to-70% lg:bg-gradient-to-r lg:from-[#05070F]/60 lg:from-0% lg:via-[#05070F]/20 lg:via-35% lg:to-transparent lg:to-55%" />
 
-      {/* Text of the current slide (pb: the feature cards below overlap the hero by 24px / 64px) */}
-      <div className="relative z-10 mx-auto flex h-full max-w-7xl 3xl:max-w-[100rem] items-end px-5 pb-20 md:px-16 md:pb-36 lg:items-center lg:pb-16">
+      {/* Text of the current slide (pb: room for the counter and arrows at the bottom) */}
+      <div className="relative z-10 mx-auto flex h-full max-w-7xl 3xl:max-w-[100rem] items-end px-5 pb-20 md:px-16 md:pb-28 lg:items-center lg:pb-16">
         <div
           key={active}
           aria-live={autoplay && !paused ? "off" : "polite"}
@@ -112,7 +112,7 @@ const HeroSection = ({ slides = [], loading = false }) => {
 
       {/* Counter, progress dots and arrows */}
       {count > 1 && (
-        <div className="absolute inset-x-0 bottom-7 z-20 md:bottom-[88px]">
+        <div className="absolute inset-x-0 bottom-7 z-20 md:bottom-10">
           <div className="mx-auto flex max-w-7xl 3xl:max-w-[100rem] items-center justify-between gap-4 px-5 md:px-16">
             <div className="flex items-center gap-3">
               <span className="text-[11px] font-black tabular-nums tracking-widest text-white">

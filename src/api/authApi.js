@@ -28,6 +28,13 @@ const authApi = {
     const response = await api.post(ENDPOINTS.AUTH.RESET_PASSWORD, data);
     return response.data;
   },
+  // Settings > General Profile: { name, email, phone, current_password? } -> the saved user
+  updateProfile: async (data) => (await api.put(ENDPOINTS.PROFILE, data)).data.data,
+  // Settings > Security: { current_password, password, password_confirmation }
+  changePassword: async (data) => (await api.put(ENDPOINTS.CHANGE_PASSWORD, data)).data,
+  // The emailed "confirm your email" link: id, hash and the "?expires=..&signature=.." part
+  verifyEmail: async (id, hash, query) => (await api.get(`${ENDPOINTS.AUTH.VERIFY_EMAIL(id, hash)}${query}`)).data,
+  resendVerification: async () => (await api.post(ENDPOINTS.AUTH.RESEND_VERIFICATION)).data,
 };
 
 export default authApi;

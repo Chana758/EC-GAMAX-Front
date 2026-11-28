@@ -1,3 +1,4 @@
+import LanguageSwitch from "../common/LanguageSwitch";
 import React from "react";
 import { NavLink, useNavigate } from "react-router-dom"; 
 import { Home, Flame, Cpu, Info, HelpCircle, Mail, Heart, ShoppingCart, LogOut, X, Package, Settings, Bell } from "lucide-react";
@@ -71,6 +72,8 @@ const MobileMenu = ({
           <MobileLink to="/about" icon={<Info size={20} />} label="About Us" onClick={onClose} />
           <MobileLink to="/faqs" icon={<HelpCircle size={20} />} label="FAQs" onClick={onClose} />
           <MobileLink to="/contact" icon={<Mail size={20} />} label="Contact Us" onClick={onClose} />
+
+          <LanguageSwitch className="px-4 py-3" />
 
           <div className="my-3 border-t border-gray-100 mx-3" />
           <p className="px-4 text-[10px] font-black text-gray-300 uppercase tracking-widest mb-2">Account & Shop</p>

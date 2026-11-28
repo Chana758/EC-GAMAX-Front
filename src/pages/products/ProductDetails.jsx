@@ -16,6 +16,7 @@ import ProductSpecifications from "../../components/product/ProductSpecification
 import RelatedProducts from "../../components/product/RelatedProducts";
 import ReviewList from "../../components/product/ReviewList";
 import ProductQA from "../../components/product/ProductQA";
+import usePageMeta from "../../hooks/usePageMeta";
 
 // "ram" -> "RAM", "Chip:" -> "Chip", "gpu_wattage" -> "Gpu wattage"
 const ACRONYMS = { ram: "RAM", vram: "VRAM", ssd: "SSD", gpu: "GPU", cpu: "CPU", psu: "PSU", usb: "USB", oled: "OLED" };
@@ -33,13 +34,14 @@ const ProductDetails = () => {
   const { isAuthenticated } = useAuth();
   const { recordView } = useRecentlyViewed();
   const product = getBySlug(slug);
+  usePageMeta(product?.title, product?.description);
 
   // The variant picked on this product. Opening another product starts again from its
   // default, because the choice is remembered together with the product id.
   const [picked, setPicked] = useState({ productId: null, variantId: null });
   const variantId = picked.productId === product?.id ? picked.variantId : null;
   const setVariantId = (id) => setPicked({ productId: product?.id, variantId: id });
-  const { reviews, addReview, reviewCount, averageRating } = useReviews(product?.id);
+  const { reviews, summary, me, hasMore, loadMore, saveReview, reviewCount, averageRating } = useReviews(product?.slug);
 
   const isFavorite = useSelector((state) =>
     state.favorite.items.some((p) => p.id === product?.id)
@@ -131,8 +133,8 @@ const ProductDetails = () => {
             />
 
             <ProductSpecifications category={product.category} specs={specs} />
-            <ReviewList reviews={reviews} averageRating={averageRating} onAddReview={addReview} />
-            <ProductQA productId={product.id} />
+            <ReviewList reviews={reviews} summary={summary} me={me} hasMore={hasMore} onLoadMore={loadMore} onSave={saveReview} />
+            <ProductQA slug={product.slug} />
           </div>
         </div>
       </div>

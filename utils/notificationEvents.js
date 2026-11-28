@@ -1,4 +1,4 @@
-import { Package, CheckCircle2, Truck, PackageCheck, XCircle, Clock, Bell } from "lucide-react";
+import { Package, CheckCircle2, Truck, PackageCheck, XCircle, Clock, Bell, MessageCircleQuestion } from "lucide-react";
 
 // How each order notification looks (event names come from the API: OrderUpdate::*)
 export const NOTIFICATION_EVENTS = {
@@ -8,6 +8,7 @@ export const NOTIFICATION_EVENTS = {
   delivered: { icon: PackageCheck, cls: "bg-emerald-50 text-emerald-600" },
   cancelled: { icon: XCircle, cls: "bg-red-50 text-red-500" },
   payment_reminder: { icon: Clock, cls: "bg-amber-50 text-amber-600" },
+  question_answered: { icon: MessageCircleQuestion, cls: "bg-violet-50 text-violet-600" },
 };
 export const DEFAULT_EVENT = { icon: Bell, cls: "bg-gray-100 text-gray-500" };
 

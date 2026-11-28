@@ -1,6 +1,5 @@
 import React from "react";
 import { useSelector } from "react-redux";
-import { History } from "lucide-react";
 import useRecentlyViewed from "../../hooks/useRecentlyViewed";
 import ProductCard from "../product/ProductCard";
 
@@ -21,25 +20,22 @@ const RecentlyViewed = () => {
 
   return (
     <section className="max-w-7xl 3xl:max-w-[100rem] mx-auto px-4 md:px-16 py-6 md:py-10">
-      <div className="flex items-center gap-2 mb-6 md:mb-8">
-        <History size={16} className="text-orange-600" />
-        <h2 className="text-lg md:text-3xl font-black italic uppercase tracking-tighter text-gray-900">
+      {/* Same heading as the other rows on the home page */}
+      <div className="mb-6 md:mb-8">
+        <span className="text-orange-600 font-black uppercase tracking-[0.3em] text-[10px] mb-2 block">
+          Pick Up Where You Left Off
+        </span>
+        <h2 className="text-lg md:text-4xl font-black italic uppercase tracking-tighter text-gray-900">
           Recently <span className="text-orange-600">Viewed</span>
         </h2>
       </div>
 
-      <div className="flex gap-4 md:gap-6 overflow-x-auto no-scrollbar pb-2 -mx-4 px-4 md:mx-0 md:px-0">
-        {viewedProducts.map((product) => (
-          <div key={product.id} className="w-[200px] md:w-[260px] shrink-0">
-            <ProductCard product={product} />
-          </div>
+      {/* Same grid and card size as the other rows: 4 cards (5 on big screens) */}
+      <div className="grid grid-cols-2 md:grid-cols-4 3xl:grid-cols-5 [&>*:nth-child(5)]:hidden 3xl:[&>*:nth-child(5)]:flex gap-3 sm:gap-4 md:gap-6 items-stretch">
+        {viewedProducts.slice(0, 5).map((product) => (
+          <ProductCard key={product.id} product={product} />
         ))}
       </div>
-
-      <style>{`
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-      `}</style>
     </section>
   );
 };

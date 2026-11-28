@@ -11,6 +11,7 @@ import SearchDropdown from "./SearchDropdown";
 import MobileMenu from "./MobileMenu";
 import useCart from "../../hooks/useCart";
 import useShopSettings from "../../hooks/useShopSettings";
+import LanguageSwitch from "../common/LanguageSwitch";
 import { FREE_SHIPPING_THRESHOLD } from "../../../utils/constants";
 import authApi from '../../api/authApi';
 import { logout } from '../../features/auth/authSlice';
@@ -157,9 +158,12 @@ const Navbar = () => {
             </li>
           ))}
         </ul>
-        <div className="flex items-center gap-2 text-[10px] font-black text-gray-500 uppercase tracking-widest">
-          <Truck size={14} className="text-orange-600" />
-          {freeOver > 0 ? `Free delivery in Cambodia over $${freeOver}` : "Delivery to all of Cambodia"}
+        <div className="flex items-center gap-5">
+          <div className="flex items-center gap-2 text-[10px] font-black text-gray-500 uppercase tracking-widest">
+            <Truck size={14} className="text-orange-600" />
+            {freeOver > 0 ? `Free delivery in Cambodia over $${freeOver}` : "Delivery to all of Cambodia"}
+          </div>
+          <LanguageSwitch />
         </div>
       </div>
 

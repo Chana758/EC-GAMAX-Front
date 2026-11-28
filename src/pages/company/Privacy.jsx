@@ -2,34 +2,40 @@ import React from "react";
 import Breadcrumb from "../../components/common/Breadcrumb";
 import useShopSettings from "../../hooks/useShopSettings";
 
+// Written to match what the system really stores and who receives it.
+// The shop owner should have this policy checked before launch.
 const SECTIONS = [
   {
-    title: "1. Information We Collect",
-    body: "We collect information you provide directly — name, email, phone number, and delivery address — when you create an account, place an order, or contact support. We also store basic usage data such as items you've viewed or added to your cart, to improve your shopping experience.",
+    title: "1. What we collect",
+    body: "Account: your name, email, phone number and password (stored encrypted, we cannot read it). Orders: the delivery name, phone, address, province, an optional map pin, the items, the amounts and the payment status. If you contact us: your message, name, email and the internet address it came from. If you connect Telegram: your Telegram chat ID and username. Reviews and questions you write, with your first name and last initial shown publicly.",
   },
   {
-    title: "2. How We Use Your Information",
-    body: "Your information is used to process orders, deliver products, provide customer support, and send order-related updates. If you opt in, we may also send promotional emails about deals and new arrivals — you can unsubscribe at any time.",
+    title: "2. Why we use it",
+    body: "To deliver your orders, call you to confirm Cash on Delivery orders, check KHQR payments, answer your messages and questions, and send you updates about your orders by email, in the bell on this site and in Telegram if you connected it. We do not send advertising emails unless you ask for them.",
   },
   {
-    title: "3. Payment Information",
-    body: "GAMMAX does not store your full payment credentials. Payments made via KHQR or ABA PayWay are processed through their respective secure systems; GAMMAX only retains a record of the transaction status for your order.",
+    title: "3. Payments",
+    body: "KHQR payments go from your bank app to the shop's account through Bakong (National Bank of Cambodia). We never see your bank login or card details; we only check whether the payment for your order arrived. Cash on Delivery is paid to the courier.",
   },
   {
-    title: "4. Cookies",
-    body: "We use cookies and local storage to keep you logged in, remember your cart and wishlist, and understand how visitors use our site. You can control cookie preferences through your browser settings or the cookie banner shown on your first visit.",
+    title: "4. Who receives your data",
+    body: "Our delivery partner receives the name, phone and address of each order to deliver it. Bakong is asked whether a KHQR payment arrived. Our email provider and Telegram carry the order messages. We do not sell your data.",
   },
   {
-    title: "5. Sharing of Information",
-    body: "We do not sell your personal information. Data may be shared with delivery partners solely to fulfill your order, or with payment providers solely to process your transaction.",
+    title: "5. Stored in your browser",
+    body: "Your browser keeps your login, cart, recently viewed products, language and similar settings so the site works. We do not use advertising trackers.",
   },
   {
-    title: "6. Your Rights",
-    body: "You may request access to, correction of, or deletion of your personal data by contacting us at {email}. Deleting your account will remove your saved addresses, order preferences, and profile information from our systems.",
+    title: "6. How long we keep it",
+    body: "Order records are kept for accounting and warranty. You can ask us to delete your account; we then remove your profile, saved addresses and Telegram link, and keep only what the law requires for past orders.",
   },
   {
-    title: "7. Changes to This Policy",
-    body: "We may update this Privacy Policy periodically to reflect changes in our practices. We encourage you to review this page occasionally for the latest information.",
+    title: "7. Your rights",
+    body: "You can see and change your name, email, phone and addresses in Settings. To get a copy of your data or delete your account, write to us at {email}.",
+  },
+  {
+    title: "8. Changes",
+    body: "We may update this policy. The date at the top shows the latest version.",
   },
 ];
 
@@ -48,7 +54,7 @@ const Privacy = () => {
         Privacy <span className="text-orange-600">Policy</span>
       </h1>
       <p className="text-gray-400 text-xs font-bold uppercase tracking-widest mt-3">
-        Last updated: January 2026
+        Last updated: November 2026
       </p>
     </div>
 

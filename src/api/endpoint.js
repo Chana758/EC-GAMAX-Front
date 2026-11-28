@@ -8,6 +8,8 @@ const ENDPOINTS = {
     LOGOUT: '/auth/logout',
     FORGOT_PASSWORD: '/auth/forgot-password',
     RESET_PASSWORD: '/auth/reset-password',
+    VERIFY_EMAIL: (id, hash) => `/auth/verify-email/${id}/${hash}`,
+    RESEND_VERIFICATION: '/auth/email/resend',
   },
 
   // Profile

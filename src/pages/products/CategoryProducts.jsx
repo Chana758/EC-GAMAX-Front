@@ -6,6 +6,7 @@ import useProducts from "../../hooks/useProducts";
 import useCategories from "../../hooks/useCategories";
 import CategorySection from "../../components/home/CategorySection";
 import ProductGrid from "../../components/product/ProductGrid";
+import usePageMeta from "../../hooks/usePageMeta";
 import ProductGridSkeleton from "../../components/product/ProductGridSkeleton";
 import ProductFilterSidebar from "../../components/product/ProductFilterSidebar";
 import Breadcrumb from "../../components/common/Breadcrumb";
@@ -28,6 +29,7 @@ const CategoryProducts = () => {
 
   const currentCategory = categories.find((c) => c.slug === slug) || categories[0];
   const isAll = currentCategory.slug === "all";
+  usePageMeta(isAll ? "All Products" : currentCategory.name, isAll ? null : `Buy ${currentCategory.name} in Cambodia at GAMMAX: official warranty, delivery to all provinces, pay by KHQR or cash.`);
 
   // Another category (or the categories just loaded): start with clean filters.
   // Adjusted while rendering, so the old filters never show for the new category.
@@ -90,6 +92,10 @@ const CategoryProducts = () => {
         return items.sort((a, b) => b.price - a.price);
       case "name-asc":
         return items.sort((a, b) => a.title.localeCompare(b.title));
+      case "best-selling":
+        return items.sort((a, b) => (b.soldCount ?? 0) - (a.soldCount ?? 0));
+      case "top-rated":
+        return items.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0) || (b.reviewsCount ?? 0) - (a.reviewsCount ?? 0));
       default:
         return items;
     }

@@ -3,7 +3,7 @@ import { NavLink, Link } from 'react-router-dom';
 import {
   LayoutDashboard, Package, Layers, ShoppingBag, Users, Ticket,
   Star, Image, BarChart3, History, Settings, Gamepad2,
-  PackagePlus, ImagePlus, FolderPlus, Zap,
+  PackagePlus, ImagePlus, FolderPlus, Zap, MessageCircleQuestion, Inbox,
 } from 'lucide-react';
 import usePermission from '../../hooks/usePermission';
 import useOrderSummary from '../../hooks/useOrderSummary';
@@ -32,6 +32,8 @@ const GROUPS = [
       { to: '/admin/orders', label: 'Orders', icon: ShoppingBag, perm: P.ORDER, badgeKey: 'needs_action' },
       { to: '/admin/coupons', label: 'Coupons', icon: Ticket, perm: P.COUPON },
       { to: '/admin/reviews', label: 'Reviews', icon: Star, perm: P.REVIEW },
+      { to: '/admin/questions', label: 'Questions', icon: MessageCircleQuestion, perm: P.QUESTION },
+      { to: '/admin/messages', label: 'Messages', icon: Inbox, perm: P.MESSAGE },
       { to: '/admin/reports', label: 'Sales report', icon: BarChart3, perm: P.REPORT },
     ],
   },
@@ -43,7 +45,6 @@ const GROUPS = [
     key: 'system',
     items: [
       { to: '/admin/users', label: 'Users', icon: Users, perm: P.USER },
-      { to: '/admin/activity-log', label: 'Activity log', icon: History, perm: P.ACTIVITY },
       { to: '/admin/settings', label: 'Settings', icon: Settings, perm: P.SETTING },
     ],
   },

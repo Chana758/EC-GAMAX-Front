@@ -9,11 +9,14 @@ import { inStockFirst } from "../../../utils/mapProduct";
 const FeaturedProducts = ({ title, highlight, subtitle, mode = "new", viewAllLink = "/category/all" }) => {
   const { items, deals } = useProducts();
 
+  // Best sellers: most units sold in confirmed orders. Before the first sales,
+  // the products ticked "Featured" in Admin > Products.
   const pickBest = () => {
     const inStock = items.filter((p) => p.inStock);
-    // "Featured" is ticked in Admin > Products. TODO: sort by real sales count once orders exist.
-    const featured = inStock.filter((p) => p.isFeatured);
-    return featured.length ? featured : inStock.slice(4);
+    const sold = inStock.filter((p) => p.soldCount > 0).sort((a, b) => b.soldCount - a.soldCount);
+    if (sold.length >= 4) return sold;
+    const featured = inStock.filter((p) => p.isFeatured && !sold.includes(p));
+    return [...sold, ...featured];
   };
 
   const pool =

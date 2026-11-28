@@ -53,6 +53,9 @@ export function mapProduct(p) {
     image: cover,
     images,                       // product page gallery
     isFeatured: Boolean(p.is_featured),
+    rating: p.rating ?? null,             // average of visible reviews (null = none yet)
+    reviewsCount: p.reviews_count ?? 0,
+    soldCount: p.sold_count ?? 0,         // units in orders the shop confirmed
     inStock: sellable.length > 0,
     price: display?.price ?? 0,                 // "from" price on cards
     comparePrice: display?.comparePrice ?? null,

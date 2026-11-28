@@ -4,6 +4,8 @@ const SORT_OPTIONS = [
   { value: "default", label: "Default" },
   { value: "price-asc", label: "Price: Low to High" },
   { value: "price-desc", label: "Price: High to Low" },
+  { value: "best-selling", label: "Best Selling" },
+  { value: "top-rated", label: "Top Rated" },
   { value: "name-asc", label: "Name: A to Z" },
 ];
 

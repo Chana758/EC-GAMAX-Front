@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { ArrowLeft, RotateCcw, XCircle, PhoneCall, MessageSquare, Clock } from "lucide-react";
+import { ArrowLeft, RotateCcw, XCircle, PhoneCall, MessageSquare, Clock, FileText } from "lucide-react";
 import { useDispatch } from "react-redux";
 import orderApi from "../../api/orderApi";
 import { mapOrder, orderItemToCartItem, PAYMENT_LABELS, paymentStatusText } from "../../../utils/mapOrder";
@@ -241,6 +241,9 @@ const OrderDetails = () => {
           <div className="flex flex-col sm:flex-row gap-3 mt-10 pt-8 border-t border-gray-100">
             <Button variant="outline" icon={RotateCcw} iconPosition="left" onClick={handleReorder}>
               Buy Again
+            </Button>
+            <Button variant="outline" icon={FileText} iconPosition="left" onClick={() => navigate(`/orders/${order.orderNumber}/invoice`)}>
+              Invoice
             </Button>
             {order.canCancel && (
               <Button

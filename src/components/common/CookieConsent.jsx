@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Cookie, X } from "lucide-react";
+import { Cookie } from "lucide-react";
 import { storage } from "../../../utils/storage";
 
 const CookieConsent = () => {
@@ -30,28 +30,21 @@ const CookieConsent = () => {
 
         <div className="flex-1">
           <p className="text-sm text-gray-300 leading-relaxed">
-            We use cookies to keep you logged in, remember your cart, and improve your experience. Read our{" "}
+            We keep your login, cart and language in your browser so the shop works. We don't use advertising trackers. Read our{" "}
             <Link to="/privacy" className="text-orange-500 underline underline-offset-4 hover:text-orange-400">
               Privacy Policy
-            </Link>{" "}
-            to learn more.
+            </Link>
+            .
           </p>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0 w-full sm:w-auto">
-          <button
-            onClick={() => handleChoice("declined")}
-            className="flex-1 sm:flex-none px-5 py-3 rounded-xl text-[11px] font-black uppercase tracking-widest text-gray-400 hover:text-white border border-white/10 hover:border-white/20 transition-all"
-          >
-            Decline
-          </button>
-          <button
-            onClick={() => handleChoice("accepted")}
-            className="flex-1 sm:flex-none px-5 py-3 rounded-xl text-[11px] font-black uppercase tracking-widest bg-orange-600 hover:bg-orange-500 text-white transition-all"
-          >
-            Accept
-          </button>
-        </div>
+        {/* Only cookies the site needs to work, so there is nothing to accept or refuse: one button */}
+        <button
+          onClick={() => handleChoice("ok")}
+          className="w-full sm:w-auto shrink-0 px-8 py-3 rounded-xl text-[11px] font-black uppercase tracking-widest bg-orange-600 hover:bg-orange-500 text-white transition-all"
+        >
+          OK
+        </button>
       </div>
     </div>
   );

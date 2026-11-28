@@ -1,9 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Edu+VIC+WA+NT+Hand+Pre:wght@400..700&family=Khmer&family=Koulen&family=Moul&family=Oswald:wght@200..700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Preahvihear&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Edu+VIC+WA+NT+Hand+Pre:wght@400..700&family=Kantumruy+Pro:wght@300..700&family=Khmer&family=Koulen&family=Moul&family=Oswald:wght@200..700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Preahvihear&family=Roboto+Slab:wght@100..900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-display: "poppins", "Koulen", sans-serif;
-  --font-sans: "Roboto", "Khmer", sans-serif;
+  --font-display: "poppins", "Kantumruy Pro", "Koulen", sans-serif;
+  --font-sans: "Roboto", "Kantumruy Pro", "Khmer", sans-serif;
   /* 3xl: big desktop screens from 2200px wide (27" monitors at 2560x1440) */
   --breakpoint-3xl: 137.5rem;
 }
@@ -139,4 +139,24 @@ body {
 @keyframes hero-in {
   from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: none; }
+}
+
+/* ==========================================================
+   Khmer (language switch "ខ្មែរ", see src/i18n)
+   ----------------------------------------------------------
+   Khmer letters need taller lines, and look broken with wide
+   letter spacing or slanted (italic) text.
+   ========================================================== */
+html[lang="km"] body {
+  line-height: 1.65;
+}
+html[lang="km"] .italic {
+  font-style: normal;
+}
+html[lang="km"] [class*="tracking-"] {
+  letter-spacing: 0 !important;
+}
+html[lang="km"] [class*="leading-none"],
+html[lang="km"] [class*="leading-tight"] {
+  line-height: 1.35 !important;
 }

@@ -17,6 +17,8 @@ import Login from '../pages/auth/Login';
 import Register from '../pages/auth/Register';
 import ForgotPassword from '../pages/auth/ForgotPassword';
 import ResetPassword from '../pages/auth/ResetPassword';
+import VerifyEmail from '../pages/auth/VerifyEmail';
+import Invoice from '../pages/orders/Invoice';
 import Favorites from '../pages/favorites/Favorites';
 import Settings from '../pages/account/Settings';
 import NotFound from '../pages/NotFound';
@@ -33,6 +35,11 @@ import OrderListAdmin from '../pages/admin/OrderListAdmin';
 import OrderDetailAdmin from '../pages/admin/OrderDetailAdmin';
 import BannerManage from '../pages/admin/BannerManage';
 import CouponManage from '../pages/admin/CouponManage';
+import ReviewsAdmin from '../pages/admin/ReviewsAdmin';
+import QuestionsAdmin from '../pages/admin/QuestionsAdmin';
+import MessagesAdmin from '../pages/admin/MessagesAdmin';
+import UsersAdmin from '../pages/admin/UsersAdmin';
+import ReportsAdmin from '../pages/admin/ReportsAdmin';
 import SettingsAdmin from '../pages/admin/SettingsAdmin';
 import AdminComingSoon from '../pages/admin/AdminComingSoon';
 import OrderPrint from '../pages/admin/OrderPrint';
@@ -54,11 +61,13 @@ const AppRoutes = () => {
       <Route path='/register' element={<Register />} />
       <Route path='/forgot-password' element={<ForgotPassword />} />
       <Route path='/reset-password' element={<ResetPassword />} />
+      <Route path='/verify-email/:id/:hash' element={<VerifyEmail />} />
       <Route path='/cart' element={<CartPage />} />
       <Route path='/checkout' element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
       <Route path='/order-success/:orderNumber' element={<ProtectedRoute><OrderSuccess /></ProtectedRoute>} />
       <Route path='/orders' element={<ProtectedRoute><OrderHistory /></ProtectedRoute>} />
       <Route path='/orders/:orderNumber' element={<ProtectedRoute><OrderDetails /></ProtectedRoute>} />
+      <Route path='/orders/:orderNumber/invoice' element={<ProtectedRoute><Invoice /></ProtectedRoute>} />
       <Route path='/favorites' element={<ProtectedRoute><Favorites /></ProtectedRoute>} />
       <Route path='/settings' element={<ProtectedRoute><Settings /></ProtectedRoute>} />
 
@@ -83,6 +92,11 @@ const AppRoutes = () => {
         <Route path='banners/new' element={<BannerManage startWithForm />} />
 
         <Route path='coupons' element={<CouponManage />} />
+        <Route path='reviews' element={<ReviewsAdmin />} />
+        <Route path='questions' element={<QuestionsAdmin />} />
+        <Route path='messages' element={<MessagesAdmin />} />
+        <Route path='users' element={<UsersAdmin />} />
+        <Route path='reports' element={<ReportsAdmin />} />
         <Route path='coupons/new' element={<CouponManage startWithForm />} />
 
         <Route path='settings' element={<SettingsAdmin />} />
