@@ -80,6 +80,7 @@ const OrderSuccess = () => {
   }
 
   const paymentSent = order.paymentStatus === "submitted";
+  const paidNow = order.paymentMethod !== "cod" && order.paymentStatus === "paid";
   const awaitingCall = order.status === "pending_confirmation";
 
   return (
@@ -88,12 +89,14 @@ const OrderSuccess = () => {
         {paymentSent ? <Clock size={64} className="text-green-500" /> : <CheckCircle2 size={64} className="text-green-500" />}
       </div>
       <h1 className="text-3xl font-black uppercase italic tracking-tighter text-gray-900 mb-2">
-        {paymentSent ? "Thank You!" : "Order Placed!"}
+        {paymentSent ? "Thank You!" : paidNow ? "Payment Received!" : "Order Placed!"}
       </h1>
       <p className="text-gray-500 mb-1">
         {paymentSent
           ? `We're checking your payment of ${formatPayment(order.paymentAmount, order.paymentCurrency)} and will confirm your order soon.`
-          : "Thank you for shopping with GAMMAX."}
+          : paidNow
+            ? "Your order is confirmed. We're getting it ready."
+            : "Thank you for shopping with GAMMAX."}
       </p>
 
       {/* COD: the shop calls before shipping */}

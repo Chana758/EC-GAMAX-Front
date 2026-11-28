@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import BakongKhqr from "./BakongKhqr";
 import { QrCode, Copy, Check, Download, Clock, Loader2 } from "lucide-react";
 import shopQr from "../../assets/Images/QR.jpg";
 import orderApi from "../../api/orderApi";
@@ -43,13 +44,10 @@ const CopyButton = ({ text, label }) => {
 };
 
 /**
- * Pay a KHQR order: the shop's QR, the exact amount, the order number as the remark,
- * then "I've paid". Staff check the bank app and confirm the order.
- * onUpdated(order) gets the order after the customer reports the payment.
+ * Without Bakong set up: the shop's printed QR, the exact amount, the order number
+ * as the remark, then "I've paid". Staff check the bank app and confirm the order.
  */
-const KhqrPayment = ({ order, onUpdated }) => {
-  const { settings } = useShopSettings();
-  const khqr = settings?.khqr;
+const StaticKhqr = ({ order, onUpdated, khqr }) => {
   const [reference, setReference] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
@@ -171,6 +169,30 @@ const KhqrPayment = ({ order, onUpdated }) => {
       </p>
     </div>
   );
+};
+
+/**
+ * Pay a KHQR order. With Bakong set up (settings.khqr.dynamic) the customer gets a QR
+ * with the amount already in it and the page confirms by itself; otherwise the static QR.
+ * onUpdated(order) gets the order once it is paid or reported.
+ */
+const KhqrPayment = ({ order, onUpdated }) => {
+  const { settings } = useShopSettings();
+  const [fallback, setFallback] = useState(false);
+
+  if (!settings) {
+    return (
+      <div className="flex justify-center py-16">
+        <Loader2 size={24} className="animate-spin text-gray-300" />
+      </div>
+    );
+  }
+
+  if (settings.khqr?.dynamic && !fallback) {
+    return <BakongKhqr order={order} onUpdated={onUpdated} khqr={settings.khqr} onUnavailable={() => setFallback(true)} />;
+  }
+
+  return <StaticKhqr order={order} onUpdated={onUpdated} khqr={settings.khqr} />;
 };
 
 export default KhqrPayment;

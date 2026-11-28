@@ -161,6 +161,11 @@ const OrderDetails = () => {
               <p className="text-xs text-gray-500">
                 {order.address.address}, {order.address.province}
               </p>
+              {order.address.mapUrl && (
+                <a href={order.address.mapUrl} target="_blank" rel="noreferrer" className="inline-block mt-1 text-[11px] font-bold text-green-700 hover:text-orange-600">
+                  Location pinned · view on map
+                </a>
+              )}
             </div>
             <div className="p-5 rounded-2xl border border-gray-100">
               <h4 className="text-[10px] font-black uppercase tracking-widest text-gray-400 mb-2">Payment</h4>

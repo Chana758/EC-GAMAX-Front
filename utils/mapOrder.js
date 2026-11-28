@@ -9,6 +9,9 @@ export const mapAddress = (a) => ({
   email: a.email ?? "",
   province: a.province,
   address: a.address,
+  latitude: a.latitude ?? null,   // map pin (optional)
+  longitude: a.longitude ?? null,
+  mapUrl: a.map_url ?? null,
   isDefault: a.is_default,
 });
 
@@ -19,6 +22,8 @@ export const toAddressBody = (form) => ({
   email: form.email || null,
   province: form.province,
   address: form.address,
+  latitude: form.latitude ?? null,
+  longitude: form.longitude ?? null,
   ...(form.isDefault !== undefined && { is_default: form.isDefault }),
 });
 
@@ -30,6 +35,8 @@ export const ADDRESS_FIELD = {
   province: "province",
   address: "address",
   label: "label",
+  latitude: "location",
+  longitude: "location",
 };
 
 const mapOrderItem = (i) => ({
@@ -59,6 +66,7 @@ export const mapOrder = (o) => ({
   shippingFee: o.shipping_fee,
   codFee: o.cod_fee,
   total: o.total,
+  amountPaid: o.amount_paid ?? 0,
   paymentAmount: o.payment_amount,     // KHQR: exact amount to transfer
   paymentCurrency: o.payment_currency, // KHR or USD
   paymentReference: o.payment_reference,
@@ -73,6 +81,9 @@ export const mapOrder = (o) => ({
     email: o.shipping?.email,
     province: o.shipping?.province,
     address: o.shipping?.address,
+    latitude: o.shipping?.latitude ?? null,
+    longitude: o.shipping?.longitude ?? null,
+    mapUrl: o.shipping?.map_url ?? null,
   },
   deliveryDays: o.delivery_days,
   note: o.note,

@@ -45,6 +45,8 @@ const ENDPOINTS = {
   ORDER_DETAIL: (orderNo) => `/orders/${orderNo}`,
   ORDER_CANCEL: (orderNo) => `/orders/${orderNo}/cancel`,
   ORDER_PAYMENT: (orderNo) => `/orders/${orderNo}/payment`, // "I've paid" (KHQR)
+  ORDER_KHQR: (orderNo) => `/orders/${orderNo}/khqr`,             // Bakong QR with the amount
+  ORDER_KHQR_CHECK: (orderNo) => `/orders/${orderNo}/khqr/check`, // paid yet?
 
   // Payments
   PAYMENT_CREATE: (orderNo) => `/orders/${orderNo}/payment`,

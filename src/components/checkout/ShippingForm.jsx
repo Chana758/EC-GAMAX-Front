@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { User, Phone, MapPin, Mail, Truck } from "lucide-react";
 import Input from "../common/Input";
 import Button from "../common/Button";
+import LocationPicker from "./LocationPicker";
 import useShopSettings from "../../hooks/useShopSettings";
 import { formatCurrency } from "../../../utils/formatCurrency";
 import { ADDRESS_FIELD } from "../../../utils/mapOrder";
@@ -21,12 +22,19 @@ const ShippingForm = ({ onSubmit, onCancel, initialValues }) => {
     email: initialValues?.email || "",
     province: initialValues?.province || "", // empty: customer must choose
     address: initialValues?.address || "",
+    latitude: initialValues?.latitude ?? null,   // optional map pin
+    longitude: initialValues?.longitude ?? null,
   });
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  const handlePin = (spot) => {
+    setForm((f) => ({ ...f, latitude: spot?.latitude ?? null, longitude: spot?.longitude ?? null }));
+    setErrors((e) => ({ ...e, location: undefined }));
+  };
+  const pin = form.latitude != null && form.longitude != null ? { latitude: form.latitude, longitude: form.longitude } : null;
 
   const prov = getProvince(form.province);
   const freeOver = settings?.free_shipping_over;
@@ -118,6 +126,8 @@ const ShippingForm = ({ onSubmit, onCancel, initialValues }) => {
         <Input icon={MapPin} variant="bold" name="address" placeholder="Full address (house, street, sangkat, khan)" value={form.address} onChange={handleChange} required />
         {fieldError("address")}
       </div>
+
+      <LocationPicker value={pin} province={form.province} onChange={handlePin} error={errors.location} />
 
       {formError && <p className="text-xs text-red-500 font-bold">{formError}</p>}
 

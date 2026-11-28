@@ -59,6 +59,17 @@ const AddressSelector = ({
               <p className="text-xs text-gray-600 mt-0.5">
                 {addr.address}, {addr.province}
               </p>
+              {addr.mapUrl && (
+                <a
+                  href={addr.mapUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex items-center gap-1 mt-1 text-[10px] font-black uppercase tracking-widest text-green-700 hover:text-orange-600"
+                >
+                  <MapPin size={11} className="fill-green-600 text-white" /> Pinned on map
+                </a>
+              )}
             </div>
           </div>
 

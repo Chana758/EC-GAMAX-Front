@@ -25,6 +25,12 @@ const orderApi = {
   // KHQR: customer paid in their bank app; staff check and confirm
   reportPayment: async (number, reference) =>
     (await api.post(ENDPOINTS.ORDER_PAYMENT(number), { reference: reference || null })).data.data,
+
+  // Bakong KHQR (when settings.khqr.dynamic): a QR for this order in "USD" or "KHR"
+  // -> { qr, currency, amount, exchange_rate, merchant_name, bill_number, expires_at, paid }
+  khqr: async (number, currency) => (await api.post(ENDPOINTS.ORDER_KHQR(number), { currency })).data.data,
+  // -> { status: "paid" | "unpaid" | "problem" | "unknown", order }
+  checkKhqr: async (number) => (await api.post(ENDPOINTS.ORDER_KHQR_CHECK(number))).data.data,
 };
 
 export default orderApi;

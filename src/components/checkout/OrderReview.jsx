@@ -19,6 +19,11 @@ const OrderReview = ({ items, address, paymentMethod }) => (
         {address?.address}
         {address?.province ? `, ${address.province}` : ""}
       </p>
+      {address?.mapUrl && (
+        <a href={address.mapUrl} target="_blank" rel="noreferrer" className="inline-block mt-1 text-[11px] font-bold text-green-700 hover:text-orange-600">
+          Location pinned · view on map
+        </a>
+      )}
     </div>
 
     <div className="p-5 rounded-2xl border border-gray-100">

@@ -283,7 +283,9 @@ function NextStep({ order: o, can, open }) {
       step = o.payment_status === 'submitted'
         ? {
           tone: 'blue', icon: QrCode, title: 'Check the payment in the bank app',
-          text: <>Look for <b>{ask}</b>{o.payment_reference && <> with reference <b>{o.payment_reference}</b></>}. If it arrived, confirm it.</>,
+          text: o.khqr_problems?.length
+            ? <>Bakong: {o.khqr_problems[0].problem} Check the bank app, then record what really arrived.</>
+            : <>Look for <b>{ask}</b>{o.payment_reference && <> with reference <b>{o.payment_reference}</b></>}. If it arrived, confirm it.</>,
           actions: [can.record && <button key="pay" className={btnSmGhost} onClick={open.payment}>Different amount</button>, action('confirmed', 'Confirm payment')],
         }
         : {
@@ -646,6 +648,11 @@ function CustomerCard({ order: o, can, open, onSaved, onError }) {
             <div>
               <p>{s.address}</p>
               <p className="font-semibold">{s.province}</p>
+              {s.map_url && (
+                <a href={s.map_url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:underline">
+                  Open the pin in Google Maps
+                </a>
+              )}
               {o.delivery_days && <p className="text-xs text-slate-400">Usually arrives in {o.delivery_days} days</p>}
             </div>
           </div>
