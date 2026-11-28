@@ -161,7 +161,7 @@ function Invoice({ o }) {
 
       <div className="ml-auto mt-4 w-72">
         {row('Subtotal', formatCurrency(o.subtotal))}
-        {o.discount > 0 && row('Discount', `−${formatCurrency(o.discount)}`)}
+        {o.discount > 0 && row(o.coupon_code ? `Discount (${o.coupon_code})` : 'Discount', `−${formatCurrency(o.discount)}`)}
         {row(o.fulfillment === 'pickup' ? 'Pick up' : 'Delivery', o.shipping_fee > 0 ? formatCurrency(o.shipping_fee) : 'Free')}
         {o.cod_fee > 0 && row('COD fee', formatCurrency(o.cod_fee))}
         {row('Total', formatCurrency(o.total), 'mt-1 border-t-2 border-[#0B1020] pt-2 text-base font-black')}

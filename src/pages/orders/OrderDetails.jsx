@@ -217,7 +217,7 @@ const OrderDetails = () => {
               </div>
               {order.discountAmount > 0 && (
                 <div className="flex justify-between text-gray-500">
-                  <span>Discount</span>
+                  <span>Discount{order.couponCode ? ` (${order.couponCode})` : ""}</span>
                   <span className="text-green-600">-{formatCurrency(order.discountAmount)}</span>
                 </div>
               )}

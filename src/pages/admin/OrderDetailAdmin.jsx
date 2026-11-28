@@ -412,7 +412,8 @@ function ItemsCard({ order: o }) {
       </ul>
       <div className="space-y-2 border-t border-slate-100 px-6 py-4 text-sm">
         {row('Subtotal', formatCurrency(o.subtotal))}
-        {o.discount > 0 && row('Discount', `−${formatCurrency(o.discount)}`, 'text-emerald-600')}
+        {o.discount > 0 && row(o.coupon_code ? `Discount (${o.coupon_code})` : 'Discount', `−${formatCurrency(o.discount)}`, 'text-emerald-600')}
+        {o.coupon_code && !(o.discount > 0) && row(`Code ${o.coupon_code}`, 'Free delivery', 'text-emerald-600')}
         {row(o.fulfillment === 'pickup' ? 'Pick up' : 'Delivery', o.shipping_fee > 0 ? formatCurrency(o.shipping_fee) : 'Free')}
         {o.cod_fee > 0 && row('COD fee', formatCurrency(o.cod_fee))}
         <div className="flex justify-between gap-4 border-t border-dashed border-slate-200 pt-3 text-base font-extrabold text-slate-900">

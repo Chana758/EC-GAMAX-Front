@@ -63,6 +63,7 @@ export const mapOrder = (o) => ({
   paymentStatus: o.payment_status,
   subtotal: o.subtotal,
   discountAmount: o.discount,
+  couponCode: o.coupon_code ?? null,
   shippingFee: o.shipping_fee,
   codFee: o.cod_fee,
   total: o.total,

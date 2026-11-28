@@ -32,6 +32,7 @@ import ProductListAdmin from '../pages/admin/ProductListAdmin';
 import OrderListAdmin from '../pages/admin/OrderListAdmin';
 import OrderDetailAdmin from '../pages/admin/OrderDetailAdmin';
 import BannerManage from '../pages/admin/BannerManage';
+import CouponManage from '../pages/admin/CouponManage';
 import AdminComingSoon from '../pages/admin/AdminComingSoon';
 import OrderPrint from '../pages/admin/OrderPrint';
 const AppRoutes = () => {
@@ -79,6 +80,9 @@ const AppRoutes = () => {
 
         <Route path='banners' element={<BannerManage />} />
         <Route path='banners/new' element={<BannerManage startWithForm />} />
+
+        <Route path='coupons' element={<CouponManage />} />
+        <Route path='coupons/new' element={<CouponManage startWithForm />} />
 
         {/* Menu pages not built yet */}
         <Route path='*' element={<AdminComingSoon />} />

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Truck, Lock, AlertTriangle, RefreshCw } from "lucide-react";
+import { ArrowLeft, ArrowRight, Truck, Lock, AlertTriangle, RefreshCw, Tag, Loader2, X } from "lucide-react";
 import useCart from "../../hooks/useCart";
 import useShopSettings from "../../hooks/useShopSettings";
 import orderApi from "../../api/orderApi";
@@ -48,6 +48,13 @@ const Checkout = () => {
   const [note, setNote] = useState("");
   const [agreedToTerms, setAgreedToTerms] = useState(false);
 
+  // Promo code: `coupon` is a code the server accepted; it is sent with every quote and the order
+  const [coupon, setCoupon] = useState(null);
+  const [couponInput, setCouponInput] = useState("");
+  const [couponOpen, setCouponOpen] = useState(false);
+  const [couponError, setCouponError] = useState("");
+  const [couponBusy, setCouponBusy] = useState(false);
+
   const [quote, setQuote] = useState(null);
   const [quoteLoading, setQuoteLoading] = useState(false);
   const [problem, setProblem] = useState(null);
@@ -92,23 +99,61 @@ const Checkout = () => {
 
   if (items.length === 0) return null;
 
-  const bodyFor = (cartItems) => ({
+  const bodyFor = (cartItems, code = coupon) => ({
     address_id: selectedAddressId,
     payment_method: method,
     items: cartItems.map((i) => ({ variant_id: i.id, quantity: i.quantity })),
+    ...(code && { coupon_code: code }),
   });
 
-  const fetchQuote = async (cartItems = items) => {
+  const couponMessage = (err) => err?.response?.data?.errors?.coupon_code?.[0];
+
+  const fetchQuote = async (cartItems = items, code = coupon) => {
     setQuoteLoading(true);
     setProblem(null);
+    let dropCode = false;
     try {
-      setQuote(await orderApi.quote(bodyFor(cartItems)));
+      setQuote(await orderApi.quote(bodyFor(cartItems, code)));
     } catch (err) {
-      setQuote(null);
-      setProblem(toProblem(err));
+      if (code && couponMessage(err)) {
+        // The code stopped working (expired, used up...): drop it and price again without it
+        setCoupon(null);
+        setCouponError(couponMessage(err));
+        dropCode = true;
+      } else {
+        setQuote(null);
+        setProblem(toProblem(err));
+      }
     } finally {
       setQuoteLoading(false);
     }
+    if (dropCode) fetchQuote(cartItems, null);
+  };
+
+  const applyCoupon = async (e) => {
+    e.preventDefault();
+    const code = couponInput.trim().toUpperCase();
+    if (!code) return;
+    setCouponBusy(true);
+    setCouponError("");
+    try {
+      const next = await orderApi.quote(bodyFor(items, code));
+      setQuote(next);
+      setCoupon(next.coupon?.code ?? code);
+      setCouponInput("");
+      setNotice("");
+    } catch (err) {
+      setCouponError(couponMessage(err) ?? getErrorMessage(err));
+    } finally {
+      setCouponBusy(false);
+    }
+  };
+
+  const removeCoupon = () => {
+    setCoupon(null);
+    setCouponError("");
+    setNotice("");
+    fetchQuote(items, null);
   };
 
   const handleAddAddress = async (form) => {
@@ -171,6 +216,12 @@ const Checkout = () => {
       if (res?.status === 409 && res.data?.code === "price_changed") {
         setQuote(res.data.data); // show the new total; the customer confirms again
         setNotice(res.data.message);
+      } else if (res?.status === 422 && coupon && couponMessage(err)) {
+        // e.g. the last use was just taken: price without the code, the customer confirms again
+        setCoupon(null);
+        setCouponError(couponMessage(err));
+        setNotice("Your promo code can't be used any more. Please check the new total.");
+        fetchQuote(items, null);
       } else {
         setProblem(toProblem(err));
         if (res?.status === 422) setQuote(null);
@@ -348,6 +399,53 @@ const Checkout = () => {
                   />
                 </div>
 
+                {/* Promo code */}
+                <div>
+                  {coupon ? (
+                    <div className="flex items-center justify-between gap-3 p-4 bg-green-50 border border-green-100 rounded-2xl">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <Tag size={18} className="text-green-600 shrink-0" />
+                        <div className="min-w-0">
+                          <p className="text-xs font-black uppercase tracking-widest text-green-800">{coupon}</p>
+                          {quote.coupon?.label && <p className="text-xs text-green-700 truncate">{quote.coupon.label}</p>}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={removeCoupon}
+                        disabled={quoteLoading || placing}
+                        className="inline-flex items-center gap-1 text-xs font-bold text-gray-500 hover:text-red-500 disabled:opacity-50"
+                      >
+                        <X size={14} /> Remove
+                      </button>
+                    </div>
+                  ) : couponOpen ? (
+                    <form onSubmit={applyCoupon} className="flex gap-2">
+                      <input
+                        value={couponInput}
+                        onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                        maxLength={32}
+                        autoFocus
+                        placeholder="Promo code"
+                        aria-label="Promo code"
+                        className="min-w-0 flex-1 bg-gray-50 border-2 border-gray-100 rounded-xl px-4 py-3 text-sm font-bold uppercase tracking-wider text-gray-900 outline-none focus:border-orange-600"
+                      />
+                      <Button type="submit" variant="outline" disabled={couponBusy || !couponInput.trim()}>
+                        {couponBusy ? <Loader2 size={16} className="animate-spin" /> : "Apply"}
+                      </Button>
+                    </form>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setCouponOpen(true)}
+                      className="inline-flex items-center gap-2 text-xs font-bold text-orange-600 hover:underline"
+                    >
+                      <Tag size={14} /> Have a promo code?
+                    </button>
+                  )}
+                  {couponError && <p className="text-xs font-bold text-red-500 mt-2">{couponError}</p>}
+                </div>
+
                 <div className="p-5 bg-gray-900 rounded-2xl text-white space-y-2">
                   <div className={summaryRow}>
                     <span>Subtotal</span>
@@ -355,7 +453,7 @@ const Checkout = () => {
                   </div>
                   {quote.discount > 0 && (
                     <div className={summaryRow}>
-                      <span>Discount</span>
+                      <span>Discount{quote.coupon?.code ? ` (${quote.coupon.code})` : ""}</span>
                       <span className="text-green-400">-{formatCurrency(quote.discount)}</span>
                     </div>
                   )}
