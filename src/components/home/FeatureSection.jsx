@@ -3,25 +3,38 @@ import { Truck, ShieldCheck, Banknote, Trophy } from "lucide-react";
 import { FREE_SHIPPING_THRESHOLD } from "../../../utils/constants";
 
 const FEATURES = [
-  { icon: <Truck size={16} />, title: `Free Delivery $${FREE_SHIPPING_THRESHOLD}+`, desc: "Across all of Cambodia" },
-  { icon: <ShieldCheck size={16} />, title: "Official Hub", desc: "Genuine products + warranty" },
-  { icon: <Banknote size={16} />, title: "Easy Payment", desc: "KHQR or cash on delivery" },
-  { icon: <Trophy size={16} />, title: "Top Rewards", desc: "Earn points on every order" },
+  { icon: Truck, title: `Free Delivery $${FREE_SHIPPING_THRESHOLD}+`, desc: "Across all of Cambodia" },
+  { icon: ShieldCheck, title: "Official Hub", desc: "Genuine products + warranty" },
+  { icon: Banknote, title: "Easy Payment", desc: "KHQR or cash on delivery" },
+  { icon: Trophy, title: "Top Rewards", desc: "Earn points on every order" },
 ];
 
-const FeatureCard = ({ icon, title, desc }) => (
-  <div className="bg-white min-w-[140px] md:min-w-0 p-3 md:p-6 rounded-xl md:rounded-[24px] shadow-md border border-gray-50 flex flex-col items-center text-center flex-1">
-    <div className="mb-2 p-2 bg-orange-50 rounded-lg text-orange-600">{icon}</div>
-    <h3 className="font-black text-[8px] md:text-[11px] uppercase tracking-wider text-gray-900">{title}</h3>
-    <p className="text-[8px] md:text-[11px] text-gray-400 font-medium mt-1">{desc}</p>
-  </div>
-);
+// Thin lines between the four items: a 2 x 2 grid on phones, one row on larger screens
+const DIVIDERS = [
+  "",
+  "border-l",
+  "border-t md:border-t-0 md:border-l",
+  "border-l border-t md:border-t-0",
+];
 
+// One white bar (not four separate cards) that sits a little over the bottom of the hero,
+// lined up with the page content below it.
 const FeatureSection = () => (
-  <section className="relative z-30 -mt-6 md:-mt-16 px-4 md:px-30">
-    <div className="flex overflow-x-auto no-scrollbar gap-2.5 pb-4 md:grid md:grid-cols-4 md:overflow-visible">
-      {FEATURES.map((f) => (
-        <FeatureCard key={f.title} {...f} />
+  <section className="relative z-30 -mt-6 md:-mt-12 max-w-7xl mx-auto px-4 md:px-16">
+    <div className="grid grid-cols-2 md:grid-cols-4 overflow-hidden rounded-2xl md:rounded-3xl bg-white shadow-xl shadow-gray-900/[0.06] ring-1 ring-gray-100">
+      {FEATURES.map(({ icon: Icon, title, desc }, i) => (
+        <div
+          key={title}
+          className={`flex flex-col items-start gap-2.5 border-gray-100 p-4 md:flex-row md:items-center md:gap-4 md:px-6 md:py-5 ${DIVIDERS[i]}`}
+        >
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-orange-50 text-orange-600 md:h-11 md:w-11">
+            <Icon size={18} strokeWidth={2.25} />
+          </span>
+          <div className="min-w-0">
+            <h3 className="text-[11px] font-black uppercase tracking-wider text-gray-900 md:text-xs">{title}</h3>
+            <p className="mt-0.5 text-[11px] font-medium leading-snug text-gray-400 md:text-xs">{desc}</p>
+          </div>
+        </div>
       ))}
     </div>
   </section>
