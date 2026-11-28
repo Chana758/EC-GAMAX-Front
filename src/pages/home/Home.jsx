@@ -7,17 +7,14 @@ import RecentlyViewed from "../../components/home/RecentlyViewed";
 import FAQPreview from "../../components/home/FAQPreview";
 import { FREE_SHIPPING_THRESHOLD } from "../../../utils/constants";
 
-import Banner2 from "../../assets/Images/Benner2.jpg";
-import Banner3 from "../../assets/Images/Benner12.jpg";
-import Banner4 from "../../assets/Images/Benner4.jpg";
-import Banner5 from "../../assets/Images/Benner10.jpg";
-import Banner6 from "../../assets/Images/Benner6.jpg";
-import Banner7 from "../../assets/Images/Benner7.jpg";
-import Banner8 from "../../assets/Images/Benner11.jpg";
-
-const HERO_IMAGES = [Banner2, Banner8, Banner3, Banner5, Banner4, Banner7, Banner6];
+import DEFAULT_BANNERS from "../../components/home/defaultBanners";
+import useBanners from "../../hooks/useBanners";
 
 const Home = () => {
+  // Slides from the admin's Banners page; the built-in ones if there are none (or the API is down)
+  const { banners, isLoading } = useBanners();
+  const slides = banners.length > 0 ? banners : DEFAULT_BANNERS;
+
   return (
     <div className="w-full bg-[#fbfbfb]">
       {/* Shipping text uses the shared constant so it matches cart/FAQ */}
@@ -25,7 +22,7 @@ const Home = () => {
         text={`🎮 Genuine Products With Official Warranty 🚛 Free Delivery in Cambodia Over $${FREE_SHIPPING_THRESHOLD} 💳 Pay With KHQR or Cash on Delivery`}
       />
 
-      <HeroSection images={HERO_IMAGES} />
+      <HeroSection slides={slides} loading={isLoading} />
 
       <FeatureSection />
 

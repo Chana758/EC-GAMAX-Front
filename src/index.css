@@ -92,3 +92,18 @@ body {
     display: none;
   }
 }
+
+/* ==========================================================
+   Home hero (HeroSection.jsx)
+   ========================================================== */
+/* Progress bar of the current slide; when it is full the next slide comes */
+@keyframes hero-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Text of a new slide moves up into place */
+@keyframes hero-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}

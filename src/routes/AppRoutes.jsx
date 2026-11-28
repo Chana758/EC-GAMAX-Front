@@ -31,6 +31,7 @@ import CategoryManage from '../pages/admin/CategoryManage';
 import ProductListAdmin from '../pages/admin/ProductListAdmin';
 import OrderListAdmin from '../pages/admin/OrderListAdmin';
 import OrderDetailAdmin from '../pages/admin/OrderDetailAdmin';
+import BannerManage from '../pages/admin/BannerManage';
 import AdminComingSoon from '../pages/admin/AdminComingSoon';
 import OrderPrint from '../pages/admin/OrderPrint';
 const AppRoutes = () => {
@@ -75,6 +76,9 @@ const AppRoutes = () => {
 
         <Route path='orders' element={<OrderListAdmin />} />
         <Route path='orders/:number' element={<OrderDetailAdmin />} />
+
+        <Route path='banners' element={<BannerManage />} />
+        <Route path='banners/new' element={<BannerManage startWithForm />} />
 
         {/* Menu pages not built yet */}
         <Route path='*' element={<AdminComingSoon />} />
