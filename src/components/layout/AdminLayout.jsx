@@ -1,7 +1,8 @@
-
+import { Suspense } from "react";
 import { Outlet } from "react-router-dom";
 import AdminSidebar from "./AdminSidebar";
 import AdminHeader from "./AdminHeader";
+import PageLoader from "../common/PageLoader";
 
 const AdminLayout = () => {
   return (
@@ -11,7 +12,10 @@ const AdminLayout = () => {
         <AdminHeader />
 
         <main className="flex-1 p-6 lg:p-8">
-          <Outlet />
+          {/* Sidebar stays put while the next page's code loads */}
+          <Suspense fallback={<PageLoader />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>

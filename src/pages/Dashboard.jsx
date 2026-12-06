@@ -76,7 +76,7 @@ export default function Dashboard() {
   });
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-6">
+    <div className="space-y-6">
       {/* Page header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>

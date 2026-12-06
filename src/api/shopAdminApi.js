@@ -1,6 +1,7 @@
 import api from './axiosClient';
 
-// Admin pages that look after customers: reviews, questions, contact messages, users, sales report.
+// Admin pages that look after customers: reviews, questions, contact messages, users, sales report,
+// back-in-stock waiting list and the activity log.
 // List calls take { page, status, search, ... } and return { data, meta }.
 const list = (url) => async (params = {}) => {
   const res = (await api.get(url, { params })).data;
@@ -21,6 +22,14 @@ const shopAdminApi = {
 
   users: list('/admin/users'),
   updateUser: async (id, body) => (await api.patch(`/admin/users/${id}`, body)).data,
+
+  // One row per sold-out option people are waiting for; emails for one option; remove one request
+  stockAlerts: list('/admin/stock-alerts'),
+  stockAlertEmails: async (variantId) => (await api.get(`/admin/stock-alerts/variants/${variantId}`)).data.data ?? [],
+  deleteStockAlert: async (id) => (await api.delete(`/admin/stock-alerts/${id}`)).data,
+
+  // Who changed what: { group, user_id, search, from, to, page }
+  activity: list('/admin/activity'),
 
   // { from, to, group: 'day'|'month' } -> { totals, series, top_products, by_payment }
   salesReport: async (params) => (await api.get('/admin/reports/sales', { params })).data.data,

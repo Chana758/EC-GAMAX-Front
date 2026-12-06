@@ -1,11 +1,16 @@
-import { useSelector } from "react-redux";  
+import { useSelector } from "react-redux";
 
-export default function usePermission (){
-    const permission = useSelector((s)=> s.auth?.permission?? []);
+// What the signed-in staff member may do: the permission names of their role, sent by
+// /auth/me (RefreshUser loads it on every visit). Admins can do everything.
+// An older saved session without the list shows everything until the fresh account arrives;
+// the API still checks every action, so this only decides what the menu and buttons show.
+export default function usePermission() {
+  const user = useSelector((s) => s.auth?.user);
+  const roles = (user?.roles ?? []).map((r) => (typeof r === "string" ? r : r?.name));
+  const isAdmin = roles.includes("admin") || roles.includes("super-admin");
+  const list = Array.isArray(user?.permissions) ? user.permissions : null;
 
-    // DISEGN_MODE = true -> show all menu before fix api /permission 
-    const DESIGN_MODE = true;
-    const hasPermission = (code)=> DESIGN_MODE || !code || permission.includes(code);
-    return {permission,hasPermission};
+  const hasPermission = (code) => !code || isAdmin || list === null || list.includes(code);
 
+  return { permission: list ?? [], hasPermission };
 }

@@ -1,5 +1,5 @@
-import React from 'react';
-import { Route, Routes } from 'react-router-dom';
+import React, { Suspense } from 'react';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import Home from '../pages/home/Home';
 import ProductDetails from '../pages/products/ProductDetails';
 import CategoryProducts from '../pages/products/CategoryProducts';
@@ -7,6 +7,7 @@ import SearchResults from '../pages/search/SearchResults';
 import CartPage from '../pages/cart/CartPage';
 import Checkout from '../pages/checkout/Checkout';
 import OrderSuccess from '../pages/checkout/OrderSuccess';
+import PaymentSuccess from '../pages/checkout/PaymentSuccess';
 import OrderHistory from '../pages/orders/OrderHistory';
 import OrderDetails from '../pages/orders/OrderDetails';
 import BuildPC from '../pages/build-pc/BuildPC';
@@ -27,22 +28,30 @@ import AdminRoute from './AdminRoute';
 import Deals from '../pages/deals/Deals';
 import Terms from '../pages/company/Terms';
 import Privacy from '../pages/company/Privacy';
-import AdminLayout from '../components/layout/AdminLayout';
-import Dashboard from '../pages/Dashboard';
-import CategoryManage from '../pages/admin/CategoryManage';
-import ProductListAdmin from '../pages/admin/ProductListAdmin';
-import OrderListAdmin from '../pages/admin/OrderListAdmin';
-import OrderDetailAdmin from '../pages/admin/OrderDetailAdmin';
-import BannerManage from '../pages/admin/BannerManage';
-import CouponManage from '../pages/admin/CouponManage';
-import ReviewsAdmin from '../pages/admin/ReviewsAdmin';
-import QuestionsAdmin from '../pages/admin/QuestionsAdmin';
-import MessagesAdmin from '../pages/admin/MessagesAdmin';
-import UsersAdmin from '../pages/admin/UsersAdmin';
-import ReportsAdmin from '../pages/admin/ReportsAdmin';
-import SettingsAdmin from '../pages/admin/SettingsAdmin';
-import AdminComingSoon from '../pages/admin/AdminComingSoon';
-import OrderPrint from '../pages/admin/OrderPrint';
+import PageLoader from '../components/common/PageLoader';
+import { lazyPage } from './lazyPage';
+
+// Admin code (and its charts) is downloaded only when staff open /admin
+const AdminLayout = lazyPage(() => import('../components/layout/AdminLayout'));
+const Dashboard = lazyPage(() => import('../pages/Dashboard'));
+const CategoryManage = lazyPage(() => import('../pages/admin/CategoryManage'));
+const BrandManage = lazyPage(() => import('../pages/admin/BrandManage'));
+const ProductListAdmin = lazyPage(() => import('../pages/admin/ProductListAdmin'));
+const OrderListAdmin = lazyPage(() => import('../pages/admin/OrderListAdmin'));
+const OrderDetailAdmin = lazyPage(() => import('../pages/admin/OrderDetailAdmin'));
+const BannerManage = lazyPage(() => import('../pages/admin/BannerManage'));
+const CouponManage = lazyPage(() => import('../pages/admin/CouponManage'));
+const ReviewsAdmin = lazyPage(() => import('../pages/admin/ReviewsAdmin'));
+const QuestionsAdmin = lazyPage(() => import('../pages/admin/QuestionsAdmin'));
+const MessagesAdmin = lazyPage(() => import('../pages/admin/MessagesAdmin'));
+const StockAlertsAdmin = lazyPage(() => import('../pages/admin/StockAlertsAdmin'));
+const UsersAdmin = lazyPage(() => import('../pages/admin/UsersAdmin'));
+const ActivityLogAdmin = lazyPage(() => import('../pages/admin/ActivityLogAdmin'));
+const ReportsAdmin = lazyPage(() => import('../pages/admin/ReportsAdmin'));
+const SettingsAdmin = lazyPage(() => import('../pages/admin/SettingsAdmin'));
+const AdminComingSoon = lazyPage(() => import('../pages/admin/AdminComingSoon'));
+const OrderPrint = lazyPage(() => import('../pages/admin/OrderPrint'));
+
 const AppRoutes = () => {
   return (
     <Routes>
@@ -65,18 +74,24 @@ const AppRoutes = () => {
       <Route path='/cart' element={<CartPage />} />
       <Route path='/checkout' element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
       <Route path='/order-success/:orderNumber' element={<ProtectedRoute><OrderSuccess /></ProtectedRoute>} />
+      <Route path='/payment-success/:orderNumber' element={<ProtectedRoute><PaymentSuccess /></ProtectedRoute>} />
       <Route path='/orders' element={<ProtectedRoute><OrderHistory /></ProtectedRoute>} />
       <Route path='/orders/:orderNumber' element={<ProtectedRoute><OrderDetails /></ProtectedRoute>} />
       <Route path='/orders/:orderNumber/invoice' element={<ProtectedRoute><Invoice /></ProtectedRoute>} />
       <Route path='/favorites' element={<ProtectedRoute><Favorites /></ProtectedRoute>} />
       <Route path='/settings' element={<ProtectedRoute><Settings /></ProtectedRoute>} />
 
-
       {/* Invoices / packing slips: full page, no admin sidebar */}
-      <Route path='/admin/orders/print' element={<AdminRoute><OrderPrint /></AdminRoute>} />
+      <Route
+        path='/admin/orders/print'
+        element={<AdminRoute><Suspense fallback={<PageLoader full />}><OrderPrint /></Suspense></AdminRoute>}
+      />
 
       {/* Admin: only signed-in users with an admin role */}
-      <Route path='/admin' element={<AdminRoute><AdminLayout /></AdminRoute>}>
+      <Route
+        path='/admin'
+        element={<AdminRoute><Suspense fallback={<PageLoader full />}><AdminLayout /></Suspense></AdminRoute>}
+      >
         <Route index element={<Dashboard />} />
 
         <Route path='products' element={<ProductListAdmin />} />
@@ -84,6 +99,9 @@ const AppRoutes = () => {
 
         <Route path='categories' element={<CategoryManage />} />
         <Route path='categories/new' element={<CategoryManage startWithForm />} />
+
+        <Route path='brands' element={<BrandManage />} />
+        <Route path='brands/new' element={<BrandManage startWithForm />} />
 
         <Route path='orders' element={<OrderListAdmin />} />
         <Route path='orders/:number' element={<OrderDetailAdmin />} />
@@ -95,11 +113,16 @@ const AppRoutes = () => {
         <Route path='reviews' element={<ReviewsAdmin />} />
         <Route path='questions' element={<QuestionsAdmin />} />
         <Route path='messages' element={<MessagesAdmin />} />
+        <Route path='stock-alerts' element={<StockAlertsAdmin />} />
+        <Route path='activity' element={<ActivityLogAdmin />} />
         <Route path='users' element={<UsersAdmin />} />
         <Route path='reports' element={<ReportsAdmin />} />
         <Route path='coupons/new' element={<CouponManage startWithForm />} />
 
         <Route path='settings' element={<SettingsAdmin />} />
+
+        {/* Old "contact message" notifications pointed to /admin/contacts */}
+        <Route path='contacts' element={<Navigate to='/admin/messages' replace />} />
 
         {/* Menu pages not built yet */}
         <Route path='*' element={<AdminComingSoon />} />

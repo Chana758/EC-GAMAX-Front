@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { QRCodeCanvas } from "qrcode.react";
 import { Download, Loader2, RefreshCw, CheckCircle2, Clock, ChevronDown } from "lucide-react";
 import orderApi from "../../api/orderApi";
@@ -97,6 +98,7 @@ const cardImage = (qrCanvas, data) => {
 };
 
 const BakongKhqr = ({ order, onUpdated, khqr, onUnavailable }) => {
+  const navigate = useNavigate();
   const number = order.orderNumber;
   // Only the currencies the shop's account takes (settings.khqr.currencies)
   const currencies = khqr?.currencies?.length ? khqr.currencies : ["USD", "KHR"];
@@ -143,7 +145,11 @@ const BakongKhqr = ({ order, onUpdated, khqr, onUnavailable }) => {
         if (code === 422) {
           // Paid or cancelled meanwhile: show the order as it is now
           try {
-            callbacks.current.onUpdated?.(mapOrder(await orderApi.get(number)));
+            const latest = mapOrder(await orderApi.get(number));
+            callbacks.current.onUpdated?.(latest);
+            if (latest.paymentStatus === "paid") {
+              navigate(`/payment-success/${number}`, { replace: true });
+            }
           } catch {
             // the message above is enough
           }
@@ -152,7 +158,7 @@ const BakongKhqr = ({ order, onUpdated, khqr, onUnavailable }) => {
     return () => {
       alive = false;
     };
-  }, [number, currency, key]);
+  }, [number, currency, key, navigate]);
 
   // Countdown
   useEffect(() => {
@@ -177,7 +183,10 @@ const BakongKhqr = ({ order, onUpdated, khqr, onUnavailable }) => {
           if (stopped) return;
           setStatus(res.status);
           if (res.status === "paid") {
-            setTimeout(() => callbacks.current.onUpdated?.(mapOrder(res.order)), 1800);
+            setTimeout(() => {
+              callbacks.current.onUpdated?.(mapOrder(res.order));
+              navigate(`/payment-success/${number}`, { replace: true });
+            }, 1000);
             return;
           }
           if (res.status === "problem" || !res.order?.awaits_payment) {
@@ -200,7 +209,7 @@ const BakongKhqr = ({ order, onUpdated, khqr, onUnavailable }) => {
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [data, status, number]);
+  }, [data, status, number, navigate]);
 
   const saveImage = async () => {
     const canvas = qrRef.current;

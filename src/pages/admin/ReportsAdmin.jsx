@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
-import { Loader2, DollarSign, ShoppingBag, Package, XCircle, TrendingUp, TrendingDown, Minus, CalendarDays, ArrowRight, Trophy } from 'lucide-react';
+import { Loader2, DollarSign, ShoppingBag, Package, XCircle, TrendingUp, TrendingDown, Minus, CalendarDays, ArrowRight, Trophy, Sparkles } from 'lucide-react';
 import shopAdminApi from '../../api/shopAdminApi';
 import useFlash from '../../hooks/useFlash';
 import { apiError, toImageUrl } from '../../components/admin/adminHelpers';
@@ -32,33 +32,53 @@ const short = (key, group) => {
 const nice = (isoDate) => new Date(`${isoDate}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const compact = (v) => (v >= 1000 ? `$${(v / 1000).toFixed(v >= 10000 ? 0 : 1)}k` : `$${v}`);
 
-// +12% / −5% / new / no change, compared with the same number of days before
+// +12% / −5% / new / no change, compared with the same number of days before (on a coloured card)
 function Change({ now, before, invert = false }) {
-  if (!before && !now) return <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-400"><Minus size={13} /> No change</span>;
-  if (!before) return <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">New</span>;
+  const chip = 'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold backdrop-blur-sm';
+  if (!before && !now) return <span className={`${chip} bg-white/15 text-white/80`}><Minus size={13} /> No change</span>;
+  if (!before) return <span className={`${chip} bg-white/25 text-white`}><Sparkles size={12} /> New</span>;
   const pct = ((now - before) / before) * 100;
-  if (Math.abs(pct) < 0.5) return <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-400"><Minus size={13} /> Same</span>;
+  if (Math.abs(pct) < 0.5) return <span className={`${chip} bg-white/15 text-white/80`}><Minus size={13} /> Same</span>;
   const up = pct > 0;
   const good = invert ? !up : up;
   const Icon = up ? TrendingUp : TrendingDown;
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold ${good ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'}`}>
+    <span className={`${chip} ${good ? 'bg-white/25 text-white' : 'bg-black/25 text-white'}`}>
       <Icon size={13} /> {up ? '+' : '−'}{Math.abs(pct).toFixed(0)}%
     </span>
   );
 }
 
-function Stat({ icon: Icon, tone, title, value, now, before, invert, periodName }) {
+// A coloured card: big number, change vs before, a small line of the days (when there is one)
+function Stat({ icon: Icon, gradient, glow, title, value, now, before, invert, periodName, spark }) {
+  const points = (spark ?? []).map((y, i) => ({ i, y }));
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs">
-      <div className="flex items-start justify-between">
-        <p className="text-xs font-bold uppercase tracking-wider text-slate-400">{title}</p>
-        <span className={`grid h-9 w-9 place-items-center rounded-xl ${tone}`}><Icon size={17} /></span>
+    <div className={`relative overflow-hidden rounded-3xl bg-gradient-to-br ${gradient} p-5 text-white shadow-lg ${glow}`}>
+      {/* soft shapes behind the content */}
+      <div className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-white/15 blur-sm" />
+      <Icon size={96} strokeWidth={1.5} className="pointer-events-none absolute -bottom-6 -right-4 text-white/10" />
+
+      <div className="relative flex items-start justify-between">
+        <p className="text-xs font-bold uppercase tracking-wider text-white/80">{title}</p>
+        <span className="grid h-9 w-9 place-items-center rounded-xl bg-white/20 ring-1 ring-white/30 backdrop-blur-sm"><Icon size={17} /></span>
       </div>
-      <p className="mt-2 text-[1.7rem] font-extrabold leading-none tracking-tight text-slate-900">{value}</p>
-      <div className="mt-3 flex flex-wrap items-center gap-1.5">
+      <p className="relative mt-2 text-[1.75rem] font-extrabold leading-none tracking-tight drop-shadow-sm">{value}</p>
+
+      {points.length > 1 ? (
+        <div className="relative -mx-1 mt-2 h-9">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={points} margin={{ top: 4, bottom: 0, left: 0, right: 0 }}>
+              <Area type="monotone" dataKey="y" stroke="#fff" strokeWidth={2} fill="#fff" fillOpacity={0.18} dot={false} isAnimationActive={false} />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+      ) : (
+        <div className="mt-2 h-9" />
+      )}
+
+      <div className="relative mt-2 flex flex-wrap items-center gap-1.5">
         <Change now={now} before={before} invert={invert} />
-        <span className="text-xs text-slate-400">vs previous {periodName}</span>
+        <span className="text-xs text-white/75">vs previous {periodName}</span>
       </div>
     </div>
   );
@@ -150,11 +170,16 @@ export default function ReportsAdmin() {
         <div className={`space-y-6 transition-opacity ${loading ? 'opacity-60' : ''}`}>
           {/* Big numbers, each compared with the days just before */}
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-            <Stat icon={DollarSign} tone="bg-emerald-50 text-emerald-600" title="Revenue" value={formatCurrency(t.revenue)} now={t.revenue} before={prev.revenue} periodName={periodName} />
-            <Stat icon={ShoppingBag} tone="bg-sky-50 text-sky-600" title="Orders" value={t.orders} now={t.orders} before={prev.orders} periodName={periodName} />
-            <Stat icon={TrendingUp} tone="bg-violet-50 text-violet-600" title="Average order" value={formatCurrency(t.average)} now={t.average} before={prev.average} periodName={periodName} />
-            <Stat icon={Package} tone="bg-orange-50 text-[#E55300]" title="Items sold" value={t.items} now={t.items} before={prev.items} periodName={periodName} />
-            <Stat icon={XCircle} tone="bg-red-50 text-red-500" title="Cancelled" value={t.cancelled} now={t.cancelled} before={prev.cancelled} invert periodName={periodName} />
+            <Stat icon={DollarSign} gradient="from-[#FF8A3D] to-[#E55300]" glow="shadow-orange-500/30" title="Revenue" value={formatCurrency(t.revenue)}
+              now={t.revenue} before={prev.revenue} periodName={periodName} spark={report.series.map((p) => p.revenue)} />
+            <Stat icon={ShoppingBag} gradient="from-sky-400 to-blue-600" glow="shadow-sky-500/30" title="Orders" value={t.orders}
+              now={t.orders} before={prev.orders} periodName={periodName} spark={report.series.map((p) => p.orders)} />
+            <Stat icon={TrendingUp} gradient="from-violet-500 to-fuchsia-600" glow="shadow-violet-500/30" title="Average order" value={formatCurrency(t.average)}
+              now={t.average} before={prev.average} periodName={periodName} spark={report.series.map((p) => (p.orders ? p.revenue / p.orders : 0))} />
+            <Stat icon={Package} gradient="from-emerald-400 to-teal-600" glow="shadow-emerald-500/30" title="Items sold" value={t.items}
+              now={t.items} before={prev.items} periodName={periodName} />
+            <Stat icon={XCircle} gradient="from-rose-400 to-red-600" glow="shadow-rose-500/30" title="Cancelled" value={t.cancelled}
+              now={t.cancelled} before={prev.cancelled} invert periodName={periodName} />
           </div>
 
           {/* Revenue (or orders) over time */}

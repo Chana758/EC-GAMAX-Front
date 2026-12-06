@@ -222,7 +222,7 @@ export default function OrderListAdmin() {
   const tasks = ORDER_VIEWS.reduce((sum, v) => sum + (summary?.[v.key] ?? 0), 0);
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-6">
+    <div className="space-y-6">
       {flashNode}
 
       {/* ===== Page header ===== */}

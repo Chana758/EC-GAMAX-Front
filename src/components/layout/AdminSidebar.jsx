@@ -3,7 +3,7 @@ import { NavLink, Link } from 'react-router-dom';
 import {
   LayoutDashboard, Package, Layers, ShoppingBag, Users, Ticket,
   Star, Image, BarChart3, History, Settings, Gamepad2,
-  PackagePlus, ImagePlus, FolderPlus, Zap, MessageCircleQuestion, Inbox,
+  PackagePlus, ImagePlus, FolderPlus, Zap, MessageCircleQuestion, Inbox, Tag, BellRing,
 } from 'lucide-react';
 import usePermission from '../../hooks/usePermission';
 import useOrderSummary from '../../hooks/useOrderSummary';
@@ -16,13 +16,16 @@ import { PERMISSION as P } from '../../../utils/adminConstants';
 const GROUPS = [
   {
     key: 'overview',
-    items: [{ to: '/admin', label: 'Dashboard', icon: LayoutDashboard, perm: P.DASHBOARD, end: true }],
+    // Every admin/staff account can open the dashboard (the API only checks the role)
+    items: [{ to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true }],
   },
   {
     key: 'catalog',
     items: [
       { to: '/admin/products', label: 'Products', icon: Package, perm: P.PRODUCT },
       { to: '/admin/categories', label: 'Categories', icon: Layers, perm: P.CATEGORY },
+      { to: '/admin/brands', label: 'Brands', icon: Tag, perm: P.BRAND },
+      { to: '/admin/stock-alerts', label: 'Waiting list', icon: BellRing, perm: P.STOCK_ALERT },
     ],
   },
   {
@@ -45,6 +48,7 @@ const GROUPS = [
     key: 'system',
     items: [
       { to: '/admin/users', label: 'Users', icon: Users, perm: P.USER },
+      { to: '/admin/activity', label: 'Activity log', icon: History, perm: P.ACTIVITY },
       { to: '/admin/settings', label: 'Settings', icon: Settings, perm: P.SETTING },
     ],
   },

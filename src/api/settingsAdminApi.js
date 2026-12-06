@@ -1,15 +1,27 @@
 import api from './axiosClient';
 
-// baseURL = .../api/v1  ->  /admin/settings/...
-// payments: { khr_per_usd, default_currency: 'USD'|'KHR', currencies: [...], bakong: bool, updated_at, updated_by }
 const settingsAdminApi = {
-  payments: async () => (await api.get('/admin/settings/payments')).data.data,
-  // { khr_per_usd?, default_currency? } -> the saved settings
-  savePayments: async (payload) => (await api.put('/admin/settings/payments', payload)).data.data,
-  // Delivery, orders, shop info, low-stock alert, promises (config/shop.php values the admin changed)
-  shop: async () => (await api.get('/admin/settings/shop')).data.data,
-  // any part, e.g. { zones, provinces } -> all shop settings
-  saveShop: async (payload) => (await api.put('/admin/settings/shop', payload)).data.data,
+  payments: async () =>
+    (await api.get('/admin/settings/payments')).data.data,
+
+  savePayments: async (payload) =>
+    (await api.put('/admin/settings/payments', payload)).data.data,
+
+  shop: async () =>
+    (await api.get('/admin/settings/shop')).data.data,
+
+  saveShop: async (payload) =>
+    (await api.put('/admin/settings/shop', payload)).data.data,
+
+  // Telegram connection
+  telegram: async () =>
+    (await api.get('/telegram')).data.data,
+
+  connectTelegram: async () =>
+    (await api.post('/telegram/link')).data.data,
+
+  disconnectTelegram: async () =>
+    (await api.delete('/telegram/link')).data.data,
 };
 
 export default settingsAdminApi;

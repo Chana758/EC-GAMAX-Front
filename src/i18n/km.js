@@ -250,6 +250,18 @@ const KM = {
   "Riel ៛": "រៀល ៛",
   "Dollar $": "ដុល្លារ $",
 
+  // Payment Success Page
+  "Payment Confirmed": "បានបញ្ជាក់ការទូទាត់",
+  "Payment Successful!": "ការបង់ប្រាក់ទទួលបានជោគជ័យ!",
+  "Thank you! We have received your KHQR payment and are preparing your order.": "សូមអរគុណ! យើងបានទទួលការបង់ប្រាក់តាម KHQR របស់អ្នករួចរាល់ហើយ និងកំពុងរៀបចំការកុម្ម៉ង់ជូនអ្នក។",
+  "Order Number": "លេខកុម្ម៉ង់",
+  "Customer": "អតិថិជន",
+  "Amount Paid": "ទឹកប្រាក់បានបង់",
+  "Status": "ស្ថានភាព",
+  "Where would you like to go next?": "តើអ្នកចង់ទៅកាន់ផ្នែកណាបន្ទាប់?",
+  "View Order Details": "មើលព័ត៌មានលម្អិតការកុម្ម៉ង់",
+  "View Invoice": "មើលវិក្កយបត្រ",
+
   // After ordering, orders
   "Order Placed!": "បានបញ្ជាទិញ!",
   "Thank You!": "អរគុណ!",

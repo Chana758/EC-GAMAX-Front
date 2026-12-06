@@ -105,7 +105,7 @@ export default function OrderDetailAdmin() {
   const print = (type) => window.open(`/admin/orders/print?type=${type}&numbers=${order.number}`, '_blank', 'noopener');
 
   return (
-    <div className="mx-auto max-w-[1360px] space-y-6">
+    <div className="space-y-6">
       {flashNode}
 
       {/* ===== Title + page actions ===== */}

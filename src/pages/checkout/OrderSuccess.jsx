@@ -28,6 +28,12 @@ const OrderSuccess = () => {
     };
   }, [orderNumber]);
 
+  useEffect(() => {
+    if (order && order.paymentMethod !== "cod" && order.paymentStatus === "paid") {
+      navigate(`/payment-success/${order.orderNumber}`, { replace: true });
+    }
+  }, [order, navigate]);
+
   if (status === "loading") {
     return <div className="min-h-[70vh] flex items-center justify-center font-bold text-gray-400">Loading your order...</div>;
   }
