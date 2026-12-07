@@ -649,9 +649,14 @@ function CustomerCard({ order: o, can, open, onSaved, onError }) {
             <div>
               <p>{s.address}</p>
               <p className="font-semibold">{s.province}</p>
-              {s.map_url && (
-                <a href={s.map_url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:underline">
-                  Open the pin in Google Maps
+              {(s.map_url || (s.latitude != null && s.longitude != null)) && (
+                <a
+                  href={s.map_url ?? `https://www.google.com/maps/search/?api=1&query=${s.latitude},${s.longitude}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-1 inline-flex items-center gap-1 rounded-lg bg-sky-50 px-2.5 py-1 text-xs font-bold text-sky-700 hover:bg-sky-100"
+                >
+                  <MapPin size={12} /> Open pin on map <ExternalLink size={11} />
                 </a>
               )}
               {o.delivery_days && <p className="text-xs text-slate-400">Usually arrives in {o.delivery_days} days</p>}
