@@ -20,6 +20,7 @@ const STATUS = {
 const EMPTY = {
   code: '', description: '', type: 'percent', value: '', max_discount: '', min_subtotal: '',
   free_shipping: false, starts_at: '', ends_at: '', usage_limit: '', per_customer_limit: '1', is_active: true,
+  show_on_home: false,
 };
 
 const smallAction = `${iconAction} disabled:cursor-not-allowed disabled:opacity-40`;
@@ -232,6 +233,7 @@ function CouponForm({ coupon, onClose, onSaved }) {
           usage_limit: coupon.usage_limit != null ? String(coupon.usage_limit) : '',
           per_customer_limit: coupon.per_customer_limit != null ? String(coupon.per_customer_limit) : '',
           is_active: coupon.is_active,
+          show_on_home: Boolean(coupon.show_on_home),
         }
       : { ...EMPTY, code: randomCode() }
   );
@@ -259,6 +261,7 @@ function CouponForm({ coupon, onClose, onSaved }) {
       usage_limit: num(form.usage_limit),
       per_customer_limit: num(form.per_customer_limit),
       is_active: form.is_active,
+      show_on_home: form.show_on_home,
     };
     try {
       if (coupon) await couponAdminApi.update(coupon.id, payload);
@@ -364,6 +367,16 @@ function CouponForm({ coupon, onClose, onSaved }) {
             onChange={(e) => setForm((f) => ({ ...f, is_active: e.target.checked }))}
           />
           On (customers can use it)
+        </label>
+
+        <label className="flex items-center gap-3 text-sm font-semibold text-slate-700">
+          <input
+            type="checkbox"
+            className="h-4 w-4 accent-[#E55300]"
+            checked={form.show_on_home}
+            onChange={(e) => setForm((f) => ({ ...f, show_on_home: e.target.checked }))}
+          />
+          Show on the home page bar
         </label>
 
         <p className="rounded-2xl bg-violet-50 px-4 py-3 text-sm text-violet-900">

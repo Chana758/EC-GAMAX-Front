@@ -30,6 +30,7 @@ import Terms from '../pages/company/Terms';
 import Privacy from '../pages/company/Privacy';
 import PageLoader from '../components/common/PageLoader';
 import { lazyPage } from './lazyPage';
+import PermissionRoute from './PermissionRoute';
 
 // Admin code (and its charts) is downloaded only when staff open /admin
 const AdminLayout = lazyPage(() => import('../components/layout/AdminLayout'));
@@ -87,7 +88,7 @@ const AppRoutes = () => {
         element={<AdminRoute><Suspense fallback={<PageLoader full />}><OrderPrint /></Suspense></AdminRoute>}
       />
 
-      {/* Admin: only signed-in users with an admin role */}
+            {/* Admin: only signed-in users with an admin role */}
       <Route
         path='/admin'
         element={<AdminRoute><Suspense fallback={<PageLoader full />}><AdminLayout /></Suspense></AdminRoute>}
@@ -109,17 +110,18 @@ const AppRoutes = () => {
         <Route path='banners' element={<BannerManage />} />
         <Route path='banners/new' element={<BannerManage startWithForm />} />
 
-        <Route path='coupons' element={<CouponManage />} />
+        <Route path='coupons' element={<PermissionRoute need='coupon.view'><CouponManage /></PermissionRoute>} />
+        <Route path='coupons/new' element={<PermissionRoute need='coupon.create'><CouponManage startWithForm /></PermissionRoute>} />
+
         <Route path='reviews' element={<ReviewsAdmin />} />
         <Route path='questions' element={<QuestionsAdmin />} />
         <Route path='messages' element={<MessagesAdmin />} />
         <Route path='stock-alerts' element={<StockAlertsAdmin />} />
-        <Route path='activity' element={<ActivityLogAdmin />} />
-        <Route path='users' element={<UsersAdmin />} />
-        <Route path='reports' element={<ReportsAdmin />} />
-        <Route path='coupons/new' element={<CouponManage startWithForm />} />
 
-        <Route path='settings' element={<SettingsAdmin />} />
+        <Route path='activity' element={<PermissionRoute need='activity.view'><ActivityLogAdmin /></PermissionRoute>} />
+        <Route path='users' element={<PermissionRoute need='user.view'><UsersAdmin /></PermissionRoute>} />
+        <Route path='reports' element={<PermissionRoute need='report.view'><ReportsAdmin /></PermissionRoute>} />
+        <Route path='settings' element={<PermissionRoute need='setting.view'><SettingsAdmin /></PermissionRoute>} />
 
         {/* Old "contact message" notifications pointed to /admin/contacts */}
         <Route path='contacts' element={<Navigate to='/admin/messages' replace />} />

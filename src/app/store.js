@@ -20,8 +20,8 @@ export const store = configureStore({
     favorite: favoriteReducer,
   },
   preloadedState: {
-    cart: Array.isArray(savedItems)
-      ? { items: savedItems, couponCode: null, discountPercent: 0 }
+      cart: Array.isArray(savedItems)
+      ? { items: savedItems }
       : undefined,
     favorite: Array.isArray(savedFavorites)
       ? { items: savedFavorites }

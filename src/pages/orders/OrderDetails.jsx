@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { ArrowLeft, RotateCcw, XCircle, PhoneCall, MessageSquare, Clock, FileText } from "lucide-react";
+import { ArrowLeft, RotateCcw, XCircle, PhoneCall, MessageSquare, Clock, FileText, Star } from "lucide-react";
 import { useDispatch } from "react-redux";
 import orderApi from "../../api/orderApi";
 import { mapOrder, orderItemToCartItem, PAYMENT_LABELS, paymentStatusText } from "../../../utils/mapOrder";
@@ -74,6 +74,7 @@ const OrderDetails = () => {
 
   const awaitingCall = order.status === "pending_confirmation";
   const isCancelled = order.status === "cancelled";
+  const isDelivered = order.status === "delivered";
   const paymentSent = order.paymentStatus === "submitted" && !isCancelled;
 
   const cancelledText =
@@ -152,6 +153,16 @@ const OrderDetails = () => {
             </div>
           )}
 
+          {/* Delivered: invite the customer to review what they received */}
+          {isDelivered && (
+            <div className="mb-8 flex items-start gap-3 p-5 bg-green-50 border border-green-100 rounded-2xl">
+              <Star size={20} className="text-green-600 shrink-0 mt-0.5" />
+              <p className="text-sm font-bold text-green-700">
+                Your order was delivered. Happy with it? Tap “Write a review” under an item to tell other customers.
+              </p>
+            </div>
+          )}
+
           {/* Delivery + payment summary */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
             <div className="p-5 rounded-2xl border border-gray-100">
@@ -205,7 +216,17 @@ const OrderDetails = () => {
                       {formatCurrency(item.price)} × {item.quantity}
                     </p>
                   </div>
-                  <span className="font-bold text-sm text-gray-900">{formatCurrency(item.lineTotal)}</span>
+                  <div className="flex flex-col items-end gap-1 shrink-0">
+                    <span className="font-bold text-sm text-gray-900">{formatCurrency(item.lineTotal)}</span>
+                    {isDelivered && item.slug && (
+                      <Link
+                        to={`/product/${item.slug}#reviews`}
+                        className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wider text-orange-600 hover:text-orange-700"
+                      >
+                        <Star size={12} /> Write a review
+                      </Link>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>

@@ -54,12 +54,12 @@ const GROUPS = [
   },
 ];
 
-// Shortcuts to create things. Adjust the `to` paths to match your router.
+// Shortcuts to create things. Each one needs the "create" permission (staff cannot create coupons).
 const QUICK_ACTIONS = [
-  { to: '/admin/products/new', label: 'Add product', icon: PackagePlus, perm: P.PRODUCT, tone: 'from-[#FF9A5C] to-[#E55300]' },
-  { to: '/admin/coupons/new', label: 'New coupon', icon: Ticket, perm: P.COUPON, tone: 'from-violet-400 to-violet-600' },
-  { to: '/admin/banners/new', label: 'Add banner', icon: ImagePlus, perm: P.BANNER, tone: 'from-sky-400 to-sky-600' },
-  { to: '/admin/categories/new', label: 'Add category', icon: FolderPlus, perm: P.CATEGORY, tone: 'from-emerald-400 to-emerald-600' },
+  { to: '/admin/products/new', label: 'Add product', icon: PackagePlus, perm: P.PRODUCT_CREATE, tone: 'from-[#FF9A5C] to-[#E55300]' },
+  { to: '/admin/coupons/new', label: 'New coupon', icon: Ticket, perm: P.COUPON_CREATE, tone: 'from-violet-400 to-violet-600' },
+  { to: '/admin/banners/new', label: 'Add banner', icon: ImagePlus, perm: P.BANNER_CREATE, tone: 'from-sky-400 to-sky-600' },
+  { to: '/admin/categories/new', label: 'Add category', icon: FolderPlus, perm: P.CATEGORY_CREATE, tone: 'from-emerald-400 to-emerald-600' },
 ];
 
 // ===================================
@@ -78,6 +78,7 @@ const useShortScreen = (max = 820) => {
     () => false, // no window (server render)
   );
 };
+
 // ========================
 // 3. SMALL COMPONENTS
 // ========================
@@ -165,8 +166,8 @@ const AdminSidebar = () => {
     .map((g) => ({ ...g, items: g.items.filter((i) => hasPermission(i.perm)) }))
     .filter((g) => g.items.length > 0);
 
-  const actions = QUICK_ACTIONS.filter((a) => !a.perm || hasPermission(a.perm));
-  const canAdd = hasPermission(P.PRODUCT);
+  const actions = QUICK_ACTIONS.filter((a) => hasPermission(a.perm));
+  const canAdd = hasPermission(P.PRODUCT_CREATE);
 
   return (
     <aside
@@ -201,50 +202,50 @@ const AdminSidebar = () => {
                 const count = badgeKey ? summary?.[badgeKey] ?? 0 : 0;
                 const badge = count > 99 ? '99+' : count;
                 return (
-                <NavLink
-                  key={to}
-                  to={to}
-                  end={end}
-                  title={collapsed ? label : undefined}
-                  className={({ isActive }) =>
-                    `group relative flex items-center rounded-xl text-sm font-semibold outline-none transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[#E55300] ${
-                      collapsed ? 'mx-auto h-12 w-12 justify-center' : 'gap-3.5 px-4 py-3'
-                    } ${
-                      isActive
-                        ? 'bg-gradient-to-r from-[#F26A1B] to-[#E55300] text-white shadow-lg shadow-[#E55300]/30'
-                        : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
-                    }`
-                  }
-                >
-                  {({ isActive }) => (
-                    <>
-                      <Icon
-                        size={collapsed ? 22 : 20}
-                        strokeWidth={1.9}
-                        className={`shrink-0 transition-colors ${
-                          isActive ? 'text-white' : 'text-slate-400 group-hover:text-[#FF8A4C]'
-                        }`}
-                      />
-                      {!collapsed && <span className="flex-1 truncate">{label}</span>}
-                      {count > 0 && !collapsed && (
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-[11px] font-bold text-white ${
-                            isActive ? 'bg-white/25' : 'bg-[#E55300]'
-                          }`}
-                        >
-                          {badge}
-                        </span>
-                      )}
-                      {count > 0 && collapsed && (
-                        <span
-                          className={`absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full ring-2 ${
-                            isActive ? 'bg-white ring-[#E55300]' : 'bg-[#E55300] ring-[#0B1020]'
+                  <NavLink
+                    key={to}
+                    to={to}
+                    end={end}
+                    title={collapsed ? label : undefined}
+                    className={({ isActive }) =>
+                      `group relative flex items-center rounded-xl text-sm font-semibold outline-none transition-all duration-150 focus-visible:ring-2 focus-visible:ring-[#E55300] ${
+                        collapsed ? 'mx-auto h-12 w-12 justify-center' : 'gap-3.5 px-4 py-3'
+                      } ${
+                        isActive
+                          ? 'bg-gradient-to-r from-[#F26A1B] to-[#E55300] text-white shadow-lg shadow-[#E55300]/30'
+                          : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
+                      }`
+                    }
+                  >
+                    {({ isActive }) => (
+                      <>
+                        <Icon
+                          size={collapsed ? 22 : 20}
+                          strokeWidth={1.9}
+                          className={`shrink-0 transition-colors ${
+                            isActive ? 'text-white' : 'text-slate-400 group-hover:text-[#FF8A4C]'
                           }`}
                         />
-                      )}
-                    </>
-                  )}
-                </NavLink>
+                        {!collapsed && <span className="flex-1 truncate">{label}</span>}
+                        {count > 0 && !collapsed && (
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[11px] font-bold text-white ${
+                              isActive ? 'bg-white/25' : 'bg-[#E55300]'
+                            }`}
+                          >
+                            {badge}
+                          </span>
+                        )}
+                        {count > 0 && collapsed && (
+                          <span
+                            className={`absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full ring-2 ${
+                              isActive ? 'bg-white ring-[#E55300]' : 'bg-[#E55300] ring-[#0B1020]'
+                            }`}
+                          />
+                        )}
+                      </>
+                    )}
+                  </NavLink>
                 );
               })}
             </div>

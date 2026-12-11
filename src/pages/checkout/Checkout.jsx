@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Truck, Lock, AlertTriangle, RefreshCw, Tag, Load
 import useCart from "../../hooks/useCart";
 import useShopSettings from "../../hooks/useShopSettings";
 import orderApi from "../../api/orderApi";
+import couponApi from "../../api/couponApi";
 import { formatCurrency, formatPayment, toRiel } from "../../../utils/formatCurrency";
 import getErrorMessage from "../../../utils/getErrorMessage";
 import {
@@ -54,6 +55,12 @@ const Checkout = () => {
   const [couponOpen, setCouponOpen] = useState(false);
   const [couponError, setCouponError] = useState("");
   const [couponBusy, setCouponBusy] = useState(false);
+  // The coupon the shop is advertising (same one as the home page bar)
+  const [promo, setPromo] = useState(null);
+
+  useEffect(() => {
+    couponApi.promo().then(setPromo).catch(() => setPromo(null));
+  }, []);
 
   const [quote, setQuote] = useState(null);
   const [quoteLoading, setQuoteLoading] = useState(false);
@@ -130,9 +137,7 @@ const Checkout = () => {
     if (dropCode) fetchQuote(cartItems, null);
   };
 
-  const applyCoupon = async (e) => {
-    e.preventDefault();
-    const code = couponInput.trim().toUpperCase();
+  const applyCode = async (code) => {
     if (!code) return;
     setCouponBusy(true);
     setCouponError("");
@@ -147,6 +152,11 @@ const Checkout = () => {
     } finally {
       setCouponBusy(false);
     }
+  };
+
+  const applyCoupon = (e) => {
+    e.preventDefault();
+    applyCode(couponInput.trim().toUpperCase());
   };
 
   const removeCoupon = () => {
@@ -401,6 +411,26 @@ const Checkout = () => {
 
                 {/* Promo code */}
                 <div>
+                  {!coupon && promo && (
+                    <div className="flex items-center justify-between gap-3 p-4 mb-3 bg-orange-50/60 border border-dashed border-orange-300 rounded-2xl">
+                      <div className="min-w-0">
+                        <p className="text-xs font-black uppercase tracking-widest text-orange-700">🎟️ {promo.code}</p>
+                        <p className="text-xs text-gray-600">{promo.label}</p>
+                        {promo.min_subtotal > quote.subtotal && (
+                          <p className="text-xs font-bold text-gray-500">
+                            Add {formatCurrency(promo.min_subtotal - quote.subtotal)} more to use it
+                          </p>
+                        )}
+                      </div>
+                      <Button
+                        variant="outline"
+                        onClick={() => applyCode(promo.code)}
+                        disabled={couponBusy || quoteLoading || placing || promo.min_subtotal > quote.subtotal}
+                      >
+                        Use code
+                      </Button>
+                    </div>
+                  )}
                   {coupon ? (
                     <div className="flex items-center justify-between gap-3 p-4 bg-green-50 border border-green-100 rounded-2xl">
                       <div className="flex items-center gap-3 min-w-0">

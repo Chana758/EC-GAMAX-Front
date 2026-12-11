@@ -2,8 +2,6 @@ import { createSlice } from "@reduxjs/toolkit";
 
 const initialState = {
   items: [],
-  couponCode: null,
-  discountPercent: 0, 
 };
 
 const cartSlice = createSlice({
@@ -25,9 +23,7 @@ const cartSlice = createSlice({
       }
     },
     removeFromCart: (state, action) => {
-      state.items = state.items.filter(
-        (item) => item.id !== action.payload
-      );
+      state.items = state.items.filter((item) => item.id !== action.payload);
     },
     updateQuantity: (state, action) => {
       const { id, quantity } = action.payload;
@@ -40,23 +36,13 @@ const cartSlice = createSlice({
       } else {
         item.quantity = quantity;
       }
-},
+    },
     clearCart: (state) => {
       state.items = [];
-      state.couponCode = null; 
-      state.discountPercent = 0;
-    },
-    applyCoupon: (state, action) => {
-      state.couponCode = action.payload.code;
-      state.discountPercent = action.payload.percent;
-    },
-
-    removeCoupon: (state) => {
-      state.couponCode = null;
-      state.discountPercent = 0;
     },
   },
 });
+
 // Selectors: single source of truth for cart numbers
 export const selectCartItems = (state) => state.cart.items;
 
@@ -67,17 +53,6 @@ export const selectCartCount = (state) =>
 export const selectCartSubtotal = (state) =>
   state.cart.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
-export const selectCartDiscount = (state) =>
-  (selectCartSubtotal(state) * state.cart.discountPercent) / 100;
-
-export const selectCartTotal = (state) =>
-  selectCartSubtotal(state) - selectCartDiscount(state);
-export const {
-  addToCart,
-  removeFromCart,
-  clearCart,
-  updateQuantity,
-  applyCoupon,
-  removeCoupon,
-} = cartSlice.actions;
+export const { addToCart, removeFromCart, clearCart, updateQuantity } =
+  cartSlice.actions;
 export default cartSlice.reducer;
