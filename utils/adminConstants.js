@@ -9,8 +9,9 @@ export const ADMIN_ORDER_STATUS = {
     refunded: { label: 'Refunded', cls: 'bg-slate-200 text-slate-700', color: '#64748B' },
 };
 
+// Permission names: must match RolePermissionSeeder.php on the API
 export const PERMISSION = {
-  DASHBOARD: 'dashboard.view',
+  DASHBOARD: 'dashboard.view', // not in the seeder: the dashboard only needs the admin/staff role
   PRODUCT: 'product.view',
   CATEGORY: 'category.view',
   BRAND: 'brand.view',
@@ -28,7 +29,14 @@ export const PERMISSION = {
   REPORT: 'report.view',
   ACTIVITY: 'activity.view',
   SETTING: 'setting.view',
+
+  // Used by the sidebar "Quick actions"
+  PRODUCT_CREATE: 'product.create',
+  CATEGORY_CREATE: 'category.create',
+  BANNER_CREATE: 'banner.create',
+  COUPON_CREATE: 'coupon.create', // admins only
 };
+
 // Money state of an order (from its payment rows)
 // dot = colour of the small dot next to the label in lists
 export const ADMIN_PAYMENT_STATUS = {
